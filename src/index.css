@@ -793,3 +793,19 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-halo__blob { animation: none; }
 }
+
+/* Viñeta: oscurece solo la zona detrás de los textos pequeños blancos de las
+   pantallas de acceso para que se lean sobre la parte clara del halo. */
+.auth-vignette {
+  position: relative;
+  isolation: isolate;
+}
+
+.auth-vignette::before {
+  content: '';
+  position: absolute;
+  inset: -14px -44px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(0 50 60 / 0.62), rgb(0 50 60 / 0.35) 55%, transparent);
+}

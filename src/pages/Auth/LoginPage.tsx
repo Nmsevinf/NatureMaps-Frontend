@@ -107,7 +107,7 @@ export function LoginPage({ scope }: LoginPageProps) {
         </AuthButton>
       </form>
 
-      <p className="text-center text-[16px] font-bold text-white">
+      <p className="auth-vignette text-center text-[16px] font-bold text-white">
         {t('auth.login.noAccount')}{' '}
         <Link to={`/registro/${scope}`} className="font-bold text-white underline underline-offset-4">
           {t('auth.login.register')}

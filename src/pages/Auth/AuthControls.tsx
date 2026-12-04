@@ -65,7 +65,7 @@ export function AuthField({ icon: Icon, label, hint, error, revealable, type = '
         </p>
       )}
       {hint && (
-        <p id={hintId} className="px-5 text-[16px] font-bold text-white">
+        <p id={hintId} className="auth-vignette px-5 text-[16px] font-bold text-white">
           {hint}
         </p>
       )}
