@@ -746,3 +746,50 @@
 @media (prefers-reduced-motion: reduce) {
   .plant-pin-pop .plant-pin__icon { animation: none; }
 }
+
+/* Halos animados del fondo de las pantallas de acceso (imitan el shader «Moving gradient»
+   del Figma). Solo se anima transform, que el móvil resuelve en la GPU sin repintar. */
+.auth-halo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.auth-halo__blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  will-change: transform;
+  animation: auth-halo-drift var(--halo-duration) ease-in-out infinite alternate;
+}
+.auth-halo__blob--1 {
+  /* Luz menta arriba a la izquierda */
+  top: -12%; left: -25%; width: 85%; height: 45%;
+  background: rgb(150 245 226 / 0.75);
+  --halo-duration: 14s; --halo-x: 45%; --halo-y: 30%; --halo-scale: 1.15;
+}
+.auth-halo__blob--2 {
+  /* Sombra turquesa oscura a la derecha */
+  top: 22%; right: -35%; width: 80%; height: 42%;
+  background: rgb(11 120 124 / 0.55);
+  --halo-duration: 17s; --halo-x: -40%; --halo-y: 20%; --halo-scale: 1.2;
+}
+.auth-halo__blob--3 {
+  /* Luz turquesa en el centro */
+  top: 48%; left: -20%; width: 75%; height: 38%;
+  background: rgb(90 219 202 / 0.6);
+  --halo-duration: 19s; --halo-x: 50%; --halo-y: -25%; --halo-scale: 0.9;
+}
+.auth-halo__blob--4 {
+  /* Sombra profunda abajo */
+  bottom: -18%; right: -15%; width: 90%; height: 40%;
+  background: rgb(6 92 96 / 0.6);
+  --halo-duration: 16s; --halo-x: -35%; --halo-y: -15%; --halo-scale: 1.1;
+}
+@keyframes auth-halo-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(var(--halo-x), var(--halo-y), 0) scale(var(--halo-scale)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-halo__blob { animation: none; }
+}

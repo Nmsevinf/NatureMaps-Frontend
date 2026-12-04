@@ -5,18 +5,21 @@ import { useApp } from '../../context/useApp'
 
 /**
  * Fondo de las pantallas de acceso, con el estilo del Figma de alta fidelidad (INICIO y
- * MODE SELECTION): degradado turquesa con texto blanco. En Figma el fondo es un shader
- * animado (WebGPU); aquí se usa el mismo degradado de tres paradas en CSS, que funciona
- * en cualquier móvil.
+ * MODE SELECTION): degradado turquesa con texto blanco y halos de luz que se mueven
+ * despacio. En Figma es un shader animado (WebGPU); aquí se imita con CSS (manchas
+ * difuminadas que se desplazan) para que funcione en cualquier móvil. Con «reducir
+ * movimiento» activado los halos se quedan quietos.
  */
 export function AuthBackground({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex min-h-full flex-col overflow-hidden bg-[linear-gradient(165deg,#5adbca_0%,#29a5aa_38%,#0b787c_100%)] text-white">
-      {/* Manchas suaves del degradado animado del diseño. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_40%_at_20%_30%,rgb(255_255_255/0.14),transparent_70%),radial-gradient(55%_35%_at_85%_70%,rgb(8_80_84/0.35),transparent_70%)]"
-      />
+      {/* Halos del degradado animado del diseño. */}
+      <div aria-hidden="true" className="auth-halo">
+        <span className="auth-halo__blob auth-halo__blob--1" />
+        <span className="auth-halo__blob auth-halo__blob--2" />
+        <span className="auth-halo__blob auth-halo__blob--3" />
+        <span className="auth-halo__blob auth-halo__blob--4" />
+      </div>
       <div className="relative flex flex-1 flex-col px-6 pt-[calc(28px+var(--app-top-inset)+env(safe-area-inset-top))] pb-[calc(32px+env(safe-area-inset-bottom))]">
         {children}
       </div>
