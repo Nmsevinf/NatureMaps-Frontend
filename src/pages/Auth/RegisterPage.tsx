@@ -150,7 +150,7 @@ export function RegisterPage({ scope }: RegisterPageProps) {
             </span>
             <span className="flex flex-col">
               <span className="font-bold">{t('auth.register.teacher')}</span>
-              <span className="text-small text-white/90">{t('auth.register.teacherHint')}</span>
+              <span className="text-[16px] leading-snug font-bold text-white">{t('auth.register.teacherHint')}</span>
             </span>
           </label>
         )}
@@ -161,7 +161,7 @@ export function RegisterPage({ scope }: RegisterPageProps) {
         </AuthButton>
       </form>
 
-      <p className="text-center text-small text-white/90">
+      <p className="text-center text-[16px] font-bold text-white">
         {t('auth.register.hasAccount')}{' '}
         <Link to={`/login/${scope}`} className="font-bold text-white underline underline-offset-4">
           {t('auth.register.login')}

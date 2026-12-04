@@ -35,7 +35,7 @@ export function AuthField({ icon: Icon, label, hint, error, revealable, type = '
           <Icon size={19} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <label htmlFor={id} className="text-caption tracking-wide uppercase">
+          <label htmlFor={id} className="text-[14px] leading-tight font-bold tracking-wide uppercase">
             {label}
           </label>
           <input
@@ -60,12 +60,12 @@ export function AuthField({ icon: Icon, label, hint, error, revealable, type = '
         )}
       </div>
       {error && (
-        <p id={errorId} className="mx-3 self-start rounded-full bg-white px-4 py-1.5 text-small font-bold text-danger-strong shadow-float">
+        <p id={errorId} className="mx-3 self-start rounded-full bg-white px-4 py-1.5 text-[16px] font-bold text-danger-strong shadow-float">
           {error}
         </p>
       )}
       {hint && (
-        <p id={hintId} className="px-5 text-small text-white/90">
+        <p id={hintId} className="px-5 text-[16px] font-bold text-white">
           {hint}
         </p>
       )}
@@ -101,7 +101,7 @@ export function AuthButton({ variant = 'solid', className, children, type = 'but
 export function AuthError({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p role="alert" className="rounded-panel bg-white px-5 py-3 text-small font-bold text-danger-strong shadow-float">
+    <p role="alert" className="rounded-panel bg-white px-5 py-3 text-[16px] font-bold text-danger-strong shadow-float">
       {message}
     </p>
   )

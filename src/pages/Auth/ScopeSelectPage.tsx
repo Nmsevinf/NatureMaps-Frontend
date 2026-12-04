@@ -38,8 +38,8 @@ export function ScopeSelectPage() {
                 <Icon size={22} />
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-display text-[19px]">{t(titleKey)}</span>
-                <span className="text-small leading-snug text-white/90">{t(descriptionKey)}</span>
+                <span className="font-display text-[21px]">{t(titleKey)}</span>
+                <span className="text-[16px] leading-snug font-bold text-white">{t(descriptionKey)}</span>
               </span>
             </button>
           </li>

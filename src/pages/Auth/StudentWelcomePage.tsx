@@ -20,10 +20,10 @@ export function StudentWelcomePage() {
       <div className="mt-auto flex flex-col gap-6" role="status">
         <CircleCheck size={56} strokeWidth={1.5} aria-hidden="true" />
         <h1 className="font-display text-[34px] leading-[1.1] font-light">{t('auth.student.success')}</h1>
-        <p className="text-[17px] leading-snug text-white/90">
+        <p className="text-[18px] leading-snug font-bold text-white">
           {t('auth.student.welcome', { name: user.firstName, className: user.className, code: user.classCode })}
         </p>
-        <p className="rounded-panel border border-white/25 bg-white/10 px-5 py-4 font-bold shadow-[inset_0_4px_4px_rgb(255_255_255/0.1)]">
+        <p className="rounded-panel border border-white/25 bg-white/10 px-5 py-4 text-[17px] font-bold shadow-[inset_0_4px_4px_rgb(255_255_255/0.1)]">
           {t('auth.student.soon')}
         </p>
       </div>

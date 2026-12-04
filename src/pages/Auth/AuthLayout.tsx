@@ -38,7 +38,7 @@ export function AuthHeading({ title, subtitle, size = 'md' }: { title: string; s
       <h1 className={size === 'lg' ? 'font-display text-[40px] leading-[1.05] font-light text-balance' : 'font-display text-[34px] leading-[1.1] font-light text-balance'}>
         {title}
       </h1>
-      {subtitle && <p className="text-[17px] leading-snug text-white/90 text-pretty">{subtitle}</p>}
+      {subtitle && <p className="text-[18px] leading-snug font-bold text-white text-pretty">{subtitle}</p>}
     </div>
   )
 }
