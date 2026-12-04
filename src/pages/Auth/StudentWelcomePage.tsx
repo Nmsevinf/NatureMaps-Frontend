@@ -19,7 +19,7 @@ export function StudentWelcomePage() {
       </div>
       <div className="mt-auto flex flex-col gap-6" role="status">
         <CircleCheck size={56} strokeWidth={1.5} aria-hidden="true" />
-        <h1 className="font-display text-[34px] leading-[1.1] font-light">{t('auth.student.success')}</h1>
+        <h1 className="auth-vignette font-display text-[34px] leading-[1.1] font-light">{t('auth.student.success')}</h1>
         <p className="auth-vignette text-[18px] leading-snug font-bold text-white">
           {t('auth.student.welcome', { name: user.firstName, className: user.className, code: user.classCode })}
         </p>

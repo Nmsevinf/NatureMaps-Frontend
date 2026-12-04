@@ -34,11 +34,11 @@ export function AuthLogo({ size = 'md' }: { size?: 'md' | 'sm' }) {
 
 export function AuthHeading({ title, subtitle, size = 'md' }: { title: string; subtitle?: string; size?: 'lg' | 'md' }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="auth-vignette flex flex-col gap-2">
       <h1 className={size === 'lg' ? 'font-display text-[40px] leading-[1.05] font-light text-balance' : 'font-display text-[34px] leading-[1.1] font-light text-balance'}>
         {title}
       </h1>
-      {subtitle && <p className="auth-vignette text-[18px] leading-snug font-bold text-white text-pretty">{subtitle}</p>}
+      {subtitle && <p className="text-[18px] leading-snug font-bold text-white text-pretty">{subtitle}</p>}
     </div>
   )
 }
