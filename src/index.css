@@ -755,6 +755,13 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* Fondo de las pantallas de acceso con los mismos turquesas que el hero del
+   Inicio: hero-teal arriba, hero-mid en el centro y hero-ink abajo. */
+.auth-bg {
+  background:
+    radial-gradient(ellipse 70% 18% at 50% 0%, oklch(0.75 0.1 194 / 0.45) 0%, transparent 80%),
+    linear-gradient(180deg, oklch(0.6 0.095 198) 0%, oklch(0.68 0.105 196) 32%, oklch(0.68 0.105 196) 55%, oklch(0.48 0.09 198) 100%);
+}
 .auth-halo__blob {
   position: absolute;
   border-radius: 9999px;
@@ -763,28 +770,28 @@
   animation: auth-halo-drift var(--halo-duration) ease-in-out infinite alternate;
 }
 .auth-halo__blob--1 {
-  /* Luz menta arriba a la izquierda */
+  /* Brillo menta arriba (hero-glow del Inicio) */
   top: -12%; left: -25%; width: 85%; height: 45%;
-  background: rgb(150 245 226 / 0.75);
-  --halo-duration: 14s; --halo-x: 45%; --halo-y: 30%; --halo-scale: 1.15;
+  background: rgb(99 231 212 / 0.55);
+  --halo-duration: 3.5s; --halo-x: 45%; --halo-y: 30%; --halo-scale: 1.15;
 }
 .auth-halo__blob--2 {
   /* Sombra turquesa oscura a la derecha */
   top: 22%; right: -35%; width: 80%; height: 42%;
-  background: rgb(11 120 124 / 0.55);
-  --halo-duration: 17s; --halo-x: -40%; --halo-y: 20%; --halo-scale: 1.2;
+  background: rgb(31 145 149 / 0.55);
+  --halo-duration: 4s; --halo-x: -40%; --halo-y: 20%; --halo-scale: 1.2;
 }
 .auth-halo__blob--3 {
   /* Luz turquesa en el centro */
   top: 48%; left: -20%; width: 75%; height: 38%;
-  background: rgb(90 219 202 / 0.6);
-  --halo-duration: 19s; --halo-x: 50%; --halo-y: -25%; --halo-scale: 0.9;
+  background: rgb(99 231 212 / 0.4);
+  --halo-duration: 4.5s; --halo-x: 50%; --halo-y: -25%; --halo-scale: 0.9;
 }
 .auth-halo__blob--4 {
   /* Sombra profunda abajo */
   bottom: -18%; right: -15%; width: 90%; height: 40%;
-  background: rgb(6 92 96 / 0.6);
-  --halo-duration: 16s; --halo-x: -35%; --halo-y: -15%; --halo-scale: 1.1;
+  background: rgb(0 109 112 / 0.6);
+  --halo-duration: 3.8s; --halo-x: -35%; --halo-y: -15%; --halo-scale: 1.1;
 }
 @keyframes auth-halo-drift {
   from { transform: translate3d(0, 0, 0) scale(1); }

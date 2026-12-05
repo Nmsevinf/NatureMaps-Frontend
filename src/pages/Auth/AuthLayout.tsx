@@ -12,7 +12,7 @@ import { useApp } from '../../context/useApp'
  */
 export function AuthBackground({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-full flex-col overflow-hidden bg-[linear-gradient(165deg,#5adbca_0%,#29a5aa_38%,#0b787c_100%)] text-white">
+    <div className="relative flex min-h-full flex-col overflow-hidden auth-bg text-white">
       {/* Halos del degradado animado del diseño. */}
       <div aria-hidden="true" className="auth-halo">
         <span className="auth-halo__blob auth-halo__blob--1" />
