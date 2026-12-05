@@ -52,7 +52,8 @@ export function login(email: string, password: string): Promise<SessionUser> {
   return postUser('/auth/login', { email, password })
 }
 
-export function register(data: { name: string; email: string; password: string; isTeacher: boolean }): Promise<SessionUser> {
+/** `acceptTerms`: casilla de condiciones de uso y política de privacidad (el backend la exige). */
+export function register(data: { name: string; email: string; password: string; isTeacher: boolean; acceptTerms: boolean }): Promise<SessionUser> {
   return postUser('/auth/registro', data)
 }
 

@@ -233,16 +233,17 @@ describe('registro', () => {
     fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'ana@test.es' } })
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secreta123' } })
     fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secreta123' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: /acepto las condiciones de uso/i }))
   }
 
   it('Personal: crea una cuenta normal, sin casilla de profesor', async () => {
     const register = vi.spyOn(authService, 'register').mockResolvedValue(TEST_USER)
     renderAt('/registro/personal')
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /certifico que soy profesor/i })).not.toBeInTheDocument()
     fill()
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
     expect(await screen.findByText('Elegir modo')).toBeInTheDocument()
-    expect(register).toHaveBeenCalledWith({ name: 'Ana', email: 'ana@test.es', password: 'secreta123', isTeacher: false })
+    expect(register).toHaveBeenCalledWith({ name: 'Ana', email: 'ana@test.es', password: 'secreta123', isTeacher: false, acceptTerms: true })
   })
 
   it('PA 4224: valida la contraseña antes de enviar (corta o que no coincide)', () => {
@@ -268,6 +269,7 @@ describe('registro', () => {
     for (const label of [/^nombre$/i, /correo electrónico/i, /^contraseña$/i, /confirmar contraseña/i]) {
       expect(screen.getByLabelText(label)).toHaveAttribute('aria-invalid', 'true')
     }
+    expect(screen.getByRole('checkbox', { name: /acepto las condiciones de uso/i })).toHaveAttribute('aria-invalid', 'true')
     expect(register).not.toHaveBeenCalled()
   })
 
@@ -301,6 +303,41 @@ describe('registro', () => {
     expect(await screen.findByText('Pantalla de inicio')).toBeInTheDocument()
     expect(register).toHaveBeenCalledWith(expect.objectContaining({ isTeacher: true }))
     expect(prefs().mode).toBe('educativo')
+  })
+
+  it('sin aceptar las condiciones y la privacidad no envía nada y marca la casilla', () => {
+    const register = vi.spyOn(authService, 'register')
+    renderAt('/registro/personal')
+    fill()
+    const terms = screen.getByRole('checkbox', { name: /acepto las condiciones de uso/i })
+    fireEvent.click(terms)
+    expect(terms).not.toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    expect(terms).toHaveAttribute('aria-invalid', 'true')
+    expect(terms).toHaveAccessibleDescription('Debes aceptar las condiciones de uso y la política de privacidad.')
+    expect(terms).toHaveFocus()
+    expect(register).not.toHaveBeenCalled()
+  })
+
+  it('abre las condiciones y la privacidad sin marcar la casilla ni perder lo escrito', () => {
+    renderAt('/registro/personal')
+    fireEvent.change(screen.getByLabelText(/^nombre$/i), { target: { value: 'Ana' } })
+    const terms = screen.getByRole('checkbox', { name: /acepto las condiciones de uso/i })
+
+    fireEvent.click(screen.getByRole('button', { name: 'condiciones de uso' }))
+    const dialog = screen.getByRole('dialog', { name: 'Condiciones de uso' })
+    expect(dialog).toHaveTextContent(/identificación de plantas por foto es orientativa/i)
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'política de privacidad' }))
+    expect(screen.getByRole('dialog', { name: 'Política de privacidad' })).toHaveTextContent(/no los vendemos/i)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    expect(terms).not.toBeChecked()
+    expect(screen.getByLabelText(/^nombre$/i)).toHaveValue('Ana')
   })
 
   it('avisa si el correo ya tiene cuenta', async () => {

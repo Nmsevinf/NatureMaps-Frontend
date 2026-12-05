@@ -1,5 +1,5 @@
-import { Eye, EyeOff, type LucideIcon } from 'lucide-react'
-import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Check, Eye, EyeOff, type LucideIcon } from 'lucide-react'
+import { forwardRef, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useApp } from '../../context/useApp'
 import { cn } from '../../utils/cn'
 
@@ -106,3 +106,60 @@ export function AuthError({ message }: { message: string | null }) {
     </p>
   )
 }
+
+interface AuthCheckboxProps {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  /** Texto de la casilla: es también su nombre accesible. */
+  children: ReactNode
+  hint?: string
+  /** Error de la casilla: la marca como inválida y lo explica debajo. */
+  error?: string | null
+}
+
+/**
+ * Casilla en píldora de las pantallas de acceso: círculo de 48 px que se rellena de blanco
+ * al marcarla. El `<input>` real queda oculto pero accesible y recibe el foco.
+ */
+export const AuthCheckbox = forwardRef<HTMLInputElement, AuthCheckboxProps>(function AuthCheckbox(
+  { checked, onChange, children, hint, error },
+  ref,
+) {
+  const id = useId()
+  const errorId = `${id}-error`
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label
+        className={cn(
+          'flex min-h-16 cursor-pointer items-center gap-3 rounded-[40px] border border-white/25 bg-white/10 py-2 pr-5 pl-2 shadow-[inset_0_4px_4px_rgb(255_255_255/0.1)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white',
+          error && 'ring-3 ring-danger-strong',
+        )}
+      >
+        <input
+          ref={ref}
+          type="checkbox"
+          className="peer sr-only"
+          checked={checked}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span
+          aria-hidden="true"
+          className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-white/70 text-transparent transition peer-checked:border-white peer-checked:bg-white peer-checked:text-catalog-dark"
+        >
+          <Check size={22} strokeWidth={3} />
+        </span>
+        <span className="flex flex-col">
+          <span className="font-bold">{children}</span>
+          {hint && <span className="text-[16px] leading-snug font-bold text-white">{hint}</span>}
+        </span>
+      </label>
+      {error && (
+        <p id={errorId} className="mx-3 self-start rounded-full bg-white px-4 py-1.5 text-[16px] font-bold text-danger-strong shadow-float">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+})

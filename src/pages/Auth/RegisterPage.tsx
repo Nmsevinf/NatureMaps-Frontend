@@ -1,15 +1,16 @@
-import { Check, Lock, Mail, User } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Lock, Mail, User } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../../context/useApp'
 import { useAuth } from '../../context/useAuth'
 import { EMAIL_PATTERN, PASSWORD_MIN_LENGTH, register } from '../../services/auth'
-import { AuthButton, AuthError, AuthField } from './AuthControls'
+import { AuthButton, AuthCheckbox, AuthError, AuthField } from './AuthControls'
 import { AuthLayout } from './AuthLayout'
+import { LegalSheet, type LegalDoc } from './LegalSheet'
 import { authErrorMessage, focusFirstInvalid } from './authErrors'
 import { signInDestination, type AuthScope } from './destination'
 
-type Field = 'name' | 'email' | 'password' | 'confirm'
+type Field = 'name' | 'email' | 'password' | 'confirm' | 'terms'
 
 export interface RegisterPageProps {
   /** En Académico se pide certificar que se es profesor; en Personal, no. */
@@ -26,6 +27,9 @@ export function RegisterPage({ scope }: RegisterPageProps) {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [isTeacher, setIsTeacher] = useState(false)
+  // Sin marcar de inicio: el consentimiento tiene que ser expreso (art. 7 RGPD).
+  const [acceptTerms, setAcceptTerms] = useState(false)
+  const [legalDoc, setLegalDoc] = useState<LegalDoc | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({})
   const [attempt, setAttempt] = useState(0)
@@ -34,6 +38,7 @@ export function RegisterPage({ scope }: RegisterPageProps) {
   const academic = scope === 'academico'
 
   useEffect(() => focusFirstInvalid(formRef.current), [attempt])
+  const closeLegal = useCallback(() => setLegalDoc(null), [])
 
   function clearFieldError(field: Field) {
     setFieldErrors((current) => ({ ...current, [field]: undefined }))
@@ -50,12 +55,13 @@ export function RegisterPage({ scope }: RegisterPageProps) {
     else if (password.length < PASSWORD_MIN_LENGTH) errors.password = t('auth.error.passwordShort')
     if (confirm.length === 0) errors.confirm = t('auth.error.required')
     else if (confirm !== password) errors.confirm = t('auth.error.passwordMismatch')
+    if (!acceptTerms) errors.terms = t('auth.register.termsRequired')
     setFieldErrors(errors)
     setError(academic && !isTeacher ? t('auth.register.teacherRequired') : null)
     if (Object.values(errors).some(Boolean) || (academic && !isTeacher)) return setAttempt((n) => n + 1)
     setSending(true)
     try {
-      const user = await register({ name: name.trim(), email: email.trim(), password, isTeacher: academic && isTeacher })
+      const user = await register({ name: name.trim(), email: email.trim(), password, isTeacher: academic && isTeacher, acceptTerms })
       const next = signInDestination(user, scope, mode)
       signIn(user)
       setMode(next.mode)
@@ -135,25 +141,26 @@ export function RegisterPage({ scope }: RegisterPageProps) {
         />
 
         {academic && (
-          <label className="flex min-h-16 cursor-pointer items-center gap-3 rounded-[40px] border border-white/25 bg-white/10 py-2 pr-5 pl-2 shadow-[inset_0_4px_4px_rgb(255_255_255/0.1)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white">
-            <input
-              type="checkbox"
-              className="peer sr-only"
-              checked={isTeacher}
-              onChange={(event) => setIsTeacher(event.target.checked)}
-            />
-            <span
-              aria-hidden="true"
-              className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-white/70 text-transparent transition peer-checked:border-white peer-checked:bg-white peer-checked:text-catalog-dark"
-            >
-              <Check size={22} strokeWidth={3} />
-            </span>
-            <span className="flex flex-col">
-              <span className="font-bold">{t('auth.register.teacher')}</span>
-              <span className="text-[16px] leading-snug font-bold text-white">{t('auth.register.teacherHint')}</span>
-            </span>
-          </label>
+          <AuthCheckbox checked={isTeacher} onChange={setIsTeacher} hint={t('auth.register.teacherHint')}>
+            {t('auth.register.teacher')}
+          </AuthCheckbox>
         )}
+
+        <AuthCheckbox
+          checked={acceptTerms}
+          error={fieldErrors.terms}
+          onChange={(checked) => {
+            setAcceptTerms(checked)
+            clearFieldError('terms')
+          }}
+        >
+          <span className="text-[16px] leading-snug">
+            {t('auth.register.acceptPrefix')}
+            <LegalLink onClick={() => setLegalDoc('terms')}>{t('auth.register.termsLink')}</LegalLink>
+            {t('auth.register.acceptMiddle')}
+            <LegalLink onClick={() => setLegalDoc('privacy')}>{t('auth.register.privacyLink')}</LegalLink>
+          </span>
+        </AuthCheckbox>
 
         <AuthError message={error} />
         <AuthButton type="submit" disabled={sending} className="mt-2">
@@ -167,6 +174,24 @@ export function RegisterPage({ scope }: RegisterPageProps) {
           {t('auth.register.login')}
         </Link>
       </p>
+
+      {legalDoc && <LegalSheet doc={legalDoc} onClose={closeLegal} />}
     </AuthLayout>
+  )
+}
+
+/** Enlace dentro del texto de la casilla: abre el texto legal sin marcarla. */
+function LegalLink({ onClick, children }: { onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.preventDefault()
+        onClick()
+      }}
+      className="inline cursor-pointer font-bold text-white underline underline-offset-4"
+    >
+      {children}
+    </button>
   )
 }

@@ -251,6 +251,27 @@ const es = {
   'auth.register.submit': 'Crear cuenta',
   'auth.register.hasAccount': '¿Ya tienes cuenta?',
   'auth.register.login': 'Inicia sesión',
+  'auth.register.acceptPrefix': 'He leído y acepto las ',
+  'auth.register.termsLink': 'condiciones de uso',
+  'auth.register.acceptMiddle': ' y la ',
+  'auth.register.privacyLink': 'política de privacidad',
+  'auth.register.termsRequired': 'Debes aceptar las condiciones de uso y la política de privacidad.',
+  'legal.draft': 'Borrador provisional',
+  'legal.close': 'Cerrar',
+  'legal.terms.title': 'Condiciones de uso',
+  'legal.terms.body':
+    'NatureMaps es una guía botánica y cultural de Valencia, creada como proyecto académico en la Universitat Politècnica de València.\n\n' +
+    'Puedes usarla para fines personales y educativos, no comerciales. Respeta las plantas, los parques y sus normas: no arranques plantas ni salgas de los caminos señalizados.\n\n' +
+    'La identificación de plantas por foto es orientativa. No comas, toques ni uses ninguna planta basándote solo en lo que diga la app.\n\n' +
+    'Durante las rutas eres responsable de tu seguridad y de la de las personas a tu cargo.\n\n' +
+    'Estas condiciones pueden cambiar. Si cambian, te avisaremos y te pediremos que las aceptes de nuevo.',
+  'legal.privacy.title': 'Política de privacidad',
+  'legal.privacy.body':
+    'Guardamos tu nombre, tu correo, tu contraseña cifrada (nunca en claro), el modo que eliges y, si eres profesor, tus clases y el alta de tus alumnos.\n\n' +
+    'Los usamos solo para tu cuenta: iniciar sesión, guardar tu progreso y tus rutas. No los vendemos ni los cedemos a terceros.\n\n' +
+    'Guardamos también cuándo aceptaste estas condiciones y qué versión aceptaste.\n\n' +
+    'Los menores de 14 años necesitan el consentimiento de su padre, madre o tutor para crear una cuenta.\n\n' +
+    'Puedes pedir en cualquier momento ver, corregir o borrar tus datos, o retirar tu consentimiento, escribiendo al equipo de NatureMaps.',
   'auth.student.title': 'Acceso de alumnos',
   'auth.student.subtitle': 'Escribe el código de clase que te ha dado tu profesor y tu correo',
   'auth.classCode': 'Código de clase',
@@ -774,6 +795,27 @@ const va: Dict = {
   'auth.register.submit': 'Crea el compte',
   'auth.register.hasAccount': 'Ja tens compte?',
   'auth.register.login': 'Inicia sessió',
+  'auth.register.acceptPrefix': 'He llegit i accepte les ',
+  'auth.register.termsLink': 'condicions d’ús',
+  'auth.register.acceptMiddle': ' i la ',
+  'auth.register.privacyLink': 'política de privacitat',
+  'auth.register.termsRequired': 'Has d’acceptar les condicions d’ús i la política de privacitat.',
+  'legal.draft': 'Esborrany provisional',
+  'legal.close': 'Tanca',
+  'legal.terms.title': 'Condicions d’ús',
+  'legal.terms.body':
+    'NatureMaps és una guia botànica i cultural de València, creada com a projecte acadèmic a la Universitat Politècnica de València.\n\n' +
+    'Pots usar-la per a fins personals i educatius, no comercials. Respecta les plantes, els parcs i les seues normes: no arranques plantes ni isques dels camins senyalitzats.\n\n' +
+    'La identificació de plantes per foto és orientativa. No menges, toques ni uses cap planta basant-te només en el que diga l’app.\n\n' +
+    'Durant les rutes eres responsable de la teua seguretat i de la de les persones al teu càrrec.\n\n' +
+    'Aquestes condicions poden canviar. Si canvien, t’avisarem i et demanarem que les acceptes de nou.',
+  'legal.privacy.title': 'Política de privacitat',
+  'legal.privacy.body':
+    'Guardem el teu nom, el teu correu, la teua contrasenya xifrada (mai en clar), el mode que tries i, si eres professor, les teues classes i l’alta dels teus alumnes.\n\n' +
+    'Els usem només per al teu compte: iniciar sessió, guardar el teu progrés i les teues rutes. No els venem ni els cedim a tercers.\n\n' +
+    'Guardem també quan vas acceptar aquestes condicions i quina versió vas acceptar.\n\n' +
+    'Els menors de 14 anys necessiten el consentiment del pare, la mare o el tutor per a crear un compte.\n\n' +
+    'Pots demanar en qualsevol moment veure, corregir o esborrar les teues dades, o retirar el teu consentiment, escrivint a l’equip de NatureMaps.',
   'auth.student.title': 'Accés d’alumnes',
   'auth.student.subtitle': 'Escriu el codi de classe que t’ha donat el teu professor i el teu correu',
   'auth.classCode': 'Codi de classe',
@@ -1294,6 +1336,27 @@ const en: Dict = {
   'auth.register.submit': 'Create account',
   'auth.register.hasAccount': 'Already have an account?',
   'auth.register.login': 'Log in',
+  'auth.register.acceptPrefix': 'I have read and accept the ',
+  'auth.register.termsLink': 'terms of use',
+  'auth.register.acceptMiddle': ' and the ',
+  'auth.register.privacyLink': 'privacy policy',
+  'auth.register.termsRequired': 'You must accept the terms of use and the privacy policy.',
+  'legal.draft': 'Provisional draft',
+  'legal.close': 'Close',
+  'legal.terms.title': 'Terms of use',
+  'legal.terms.body':
+    'NatureMaps is a botanical and cultural guide to Valencia, created as an academic project at the Universitat Politècnica de València.\n\n' +
+    'You may use it for personal and educational, non-commercial purposes. Respect the plants, the parks and their rules: do not pick plants or leave the marked paths.\n\n' +
+    'Identifying plants from a photo is only a guide. Never eat, touch or use a plant based only on what the app says.\n\n' +
+    'During routes you are responsible for your own safety and that of anyone in your care.\n\n' +
+    'These terms may change. If they do, we will let you know and ask you to accept them again.',
+  'legal.privacy.title': 'Privacy policy',
+  'legal.privacy.body':
+    'We store your name, your email, your encrypted password (never in plain text), the mode you choose and, if you are a teacher, your classes and the students you add.\n\n' +
+    'We use them only for your account: signing in and saving your progress and routes. We do not sell them or share them with third parties.\n\n' +
+    'We also store when you accepted these terms and which version you accepted.\n\n' +
+    'Children under 14 need the consent of a parent or guardian to create an account.\n\n' +
+    'You can ask at any time to see, correct or delete your data, or withdraw your consent, by writing to the NatureMaps team.',
   'auth.student.title': 'Student access',
   'auth.student.subtitle': 'Enter the class code your teacher gave you and your email',
   'auth.classCode': 'Class code',
