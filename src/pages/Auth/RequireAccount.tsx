@@ -4,8 +4,8 @@ import { useAuth } from '../../context/useAuth'
 import { homePath } from './destination'
 
 /**
- * Protege la app: sin sesión se vuelve al inicio; un alumno solo ve su pantalla de
- * acceso (su modo educativo llega después); el modo educativo es solo de profesores.
+ * Protege la app: sin sesión se vuelve al inicio; un alumno solo ve su bienvenida y su
+ * test (rutas /alumno, fuera de aquí); el modo educativo es solo de profesores.
  */
 export function RequireAccount() {
   const { user } = useAuth()
