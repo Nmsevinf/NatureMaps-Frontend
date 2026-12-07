@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as education from '../../services/education'
+import * as identify from '../../services/identify'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import type { StudentUser } from '../../types/auth'
 import type { RouteStopView, StudentRoute as RouteData } from '../../types/educationRoute'
@@ -41,12 +42,17 @@ describe('alumno: cámara del recorrido', () => {
   it('lejos de una parada la foto solo añade la planta y abre su ficha', async () => {
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
     const validate = vi.spyOn(education, 'validateStop')
+    const plantnet = vi.spyOn(identify, 'identifyPlant').mockResolvedValue({
+      bestMatch: true,
+      results: [{ score: 0.9, scientificName: 'Monstera deliciosa', author: null, family: null, genus: null, commonNames: ['Costilla de Adán'], gbifId: null }],
+    } as never)
     const add = vi.spyOn(education, 'addStudentPlant').mockResolvedValue({ added: true, points: 10, plants: [] })
     renderWithProviders(screens, { route: '/alumno/camara', user: STUDENT })
     fireEvent.click(screen.getByRole('button', { name: 'Disparar' }))
     expect(await screen.findByText('¡Planta identificada!')).toBeInTheDocument()
+    expect(plantnet).toHaveBeenCalledTimes(1)
     expect(validate).not.toHaveBeenCalled()
-    expect(add).toHaveBeenCalledWith(expect.objectContaining({ method: 'demo' }))
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ method: 'foto', scientificName: 'Monstera deliciosa' }))
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ scientificName: expect.any(String) }), null)
   })
 
@@ -55,11 +61,13 @@ describe('alumno: cámara del recorrido', () => {
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
     const validate = vi.spyOn(education, 'validateStop').mockResolvedValue({ validated: true, reason: 'ok', stop: { ...STOP, discovered: true, name: 'Ficus' }, points: 10, newPoints: 10 })
     const add = vi.spyOn(education, 'addStudentPlant')
+    const plantnet = vi.spyOn(identify, 'identifyPlant')
     renderWithProviders(screens, { route: '/alumno/camara', user: STUDENT })
     fireEvent.click(screen.getByRole('button', { name: 'Disparar' }))
     await waitFor(() => expect(validate).toHaveBeenCalledWith(1, { method: 'demo', result: 'es' }))
     expect(await screen.findByText('¡Planta descubierta!')).toBeInTheDocument()
     expect(add).not.toHaveBeenCalled()
+    expect(plantnet).not.toHaveBeenCalled()
     expect(open).not.toHaveBeenCalled()
   })
 })

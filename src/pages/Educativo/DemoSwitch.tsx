@@ -13,7 +13,7 @@ export function DemoSwitch({ onChange }: { onChange?: (choice: DemoChoice) => vo
         options={DEMO_OPTIONS}
         onChange={(value) => { setChoice(value); saveDemo(value); onChange?.(value) }}
       />
-      {choice !== 'off' && <p className="text-caption text-edu-muted">Modo demo: caminas con pasos virtuales y la foto se da por buena. La cámara es real, pero la foto no se guarda.</p>}
+      {choice !== 'off' && <p className="text-caption text-edu-muted">Modo demo: caminas con pasos virtuales. La cámara y la identificación de plantas son reales; al llegar a una parada, la foto cuenta como válida.</p>}
     </div>
   )
 }

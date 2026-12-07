@@ -931,6 +931,13 @@
   .adv-fx, .adv-fx *, .adv-shine::after { animation: none !important; }
 }
 
+/* Marca en el suelo de «caminar»: los chevrones se encienden hacia la parada. */
+@keyframes edu-walk-guide { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.edu-walk-guide { animation: edu-walk-guide 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .edu-walk-guide { animation: none; opacity: 0.85; }
+}
+
 /* Sobre de semillas: reposo, sacudida al abrir y semillas que saltan. */
 @keyframes adv-pack-idle {
   0%, 100% { transform: translateY(0) rotate(-2deg); }

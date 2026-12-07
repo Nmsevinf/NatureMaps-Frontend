@@ -104,7 +104,7 @@ describe('alumno: recorrido', () => {
     at('/alumno/ruta/parada/1')
     fireEvent.click(await screen.findByRole('radio', { name: 'Demo' }))
     expect(localStorage.getItem(DEMO_KEY)).toBe('es')
-    expect(screen.getByText(/la foto se da por buena/i)).toBeInTheDocument()
+    expect(screen.getByText(/caminas con pasos virtuales/i)).toBeInTheDocument()
   })
 
   it('«No es esa planta» deja volver a probar', () => {
@@ -151,7 +151,9 @@ describe('alumno: caminar de parada en parada', () => {
     at('/alumno/ruta/caminar')
     expect(await screen.findByText(/camina hasta la parada 1 · faltan unos \d+ pasos/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /buscar la planta/i })).not.toBeInTheDocument()
+    expect(document.querySelectorAll('.edu-walk-guide')).toHaveLength(5)
     await walkTo(4)
+    expect(document.querySelector('.edu-walk-guide')).toBeNull()
     expect(await screen.findByText('¡Has llegado a la parada 1!')).toBeInTheDocument()
     expect(screen.getByText('Pista: Árbol de raíces aéreas.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /buscar la planta/i }))

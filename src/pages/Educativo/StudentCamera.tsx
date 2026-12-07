@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CameraScreen } from '../../components/Camera'
 import { addStudentPlant, fetchStudentRoute, validateStop } from '../../services/education'
@@ -8,7 +8,7 @@ import type { StudentRoute } from '../../types/educationRoute'
 import { playRewardSound } from '../Adventure/music'
 import { distanceMeters } from '../Adventure/RouteOverlay'
 import { DemoSwitch } from './DemoSwitch'
-import { DEMO_PLANTS, readDemo } from './demoMode'
+import { readDemo } from './demoMode'
 import type { RouteResultState } from './routeResult'
 import { readArrived } from './walk'
 
@@ -33,11 +33,6 @@ function currentPosition(): Promise<Here> {
   ))
 }
 
-/** Una especie que no viene de Pl@ntNet (modo demo) con la forma que espera la ficha. */
-function matchOf(scientificName: string, commonName: string): PlantMatch {
-  return { score: 1, scientificName, author: null, family: null, genus: null, commonNames: [commonName], gbifId: null }
-}
-
 /** Parada de planta sin descubrir en la que está el alumno: la de la ruta que tiene a menos de 40 m. */
 async function stopHere(demo: boolean, here: Here): Promise<{ position: number | null; route: StudentRoute | null }> {
   let route: StudentRoute | null = null
@@ -60,21 +55,21 @@ async function stopHere(demo: boolean, here: Here): Promise<{ position: number |
  * Cámara del recorrido. Reutiliza la `CameraScreen` del resto de la app; solo cambia qué se
  * hace con la foto. Con `?parada=N` (o si el alumno está junto a una parada de planta) la foto
  * valida esa parada; en cualquier otro sitio solo identifica la planta, la añade a «Mis plantas»
- * y abre su ficha. En modo demo la foto se da por buena y no se llama a Pl@ntNet ni al GPS.
+ * y abre su ficha. La identificación es siempre la real (Pl@ntNet). En modo demo solo se simula la
+ * posición: el alumno está donde dicen sus pasos virtuales y no se mira el GPS.
  */
 export function StudentCamera({ onOpenSpecies }: { onOpenSpecies?: (match: PlantMatch, photo: string | null) => void }) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const parsed = Number(params.get('parada'))
   const requested = Number.isInteger(parsed) && parsed > 0 ? parsed : null
-  const photos = useRef(0)
   const [status, setStatus] = useState<Status>('idle')
   const [results, setResults] = useState<PlantIdentification | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const go = (state: RouteResultState) => navigate('/alumno/ruta/resultado', { state })
 
-  async function identified(match: PlantMatch, method: 'foto' | 'demo') {
+  async function identified(match: PlantMatch, method: 'foto') {
     const name = match.commonNames[0] ?? match.scientificName
     const added = await addStudentPlant({ scientificName: match.scientificName, commonName: name, method })
     if (added.added) playRewardSound()
@@ -86,26 +81,20 @@ export function StudentCamera({ onOpenSpecies }: { onOpenSpecies?: (match: Plant
     setStatus('identifying')
     setResults(null)
     setError(null)
-    const demo = readDemo()
-    const count = photos.current++
+    const demo = readDemo() !== 'off'
     try {
-      if (demo !== 'off') {
-        await new Promise((resolve) => setTimeout(resolve, 700))
-        const position = requested ?? (await stopHere(true, null)).position
-        // En una parada la foto la valida; en cualquier otro sitio se «identifica» una planta cualquiera.
-        if (position !== null) {
-          const result = await validateStop(position, { method: 'demo', result: 'es' })
-          playRewardSound()
-          go({ kind: 'parada', stop: result.stop, newPoints: result.newPoints, points: result.points })
-          return
-        }
-        const plant = DEMO_PLANTS[count % DEMO_PLANTS.length] ?? DEMO_PLANTS[0]!
-        await identified(matchOf(plant.scientificName, plant.commonName), 'demo')
+      // Demo: si los pasos virtuales han llevado a una parada, la foto la valida sin comprobar la especie.
+      const demoStop = demo ? (requested ?? (await stopHere(true, null)).position) : null
+      if (demoStop !== null) {
+        const result = await validateStop(demoStop, { method: 'demo', result: 'es' })
+        playRewardSound()
+        go({ kind: 'parada', stop: result.stop, newPoints: result.newPoints, points: result.points })
         return
       }
       const result = await identifyPlant(dataUrlToBlob(dataUrl))
       const best = result.bestMatch ? result.results[0] : undefined
       if (!best) { go({ kind: 'sin-identificar', position: requested }); return }
+      if (demo) { await identified(best, 'foto'); return }
       const commonName = best.commonNames[0] ?? best.scientificName
       const here = await currentPosition()
       const position = requested ?? (await stopHere(false, here)).position

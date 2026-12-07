@@ -29,6 +29,32 @@ const DIRECTION_NAMES: Record<Direction, string> = {
   n: 'el norte', ne: 'el noreste', e: 'el este', se: 'el sureste', s: 'el sur', so: 'el suroeste', o: 'el oeste', no: 'el noroeste',
 }
 
+/** Marca en el suelo: chevrones que se encienden de cerca a lejos y se curvan hacia la parada (`offsetX`, en px). */
+const GROUND_CHEVRONS = 5
+function GroundPath({ offsetX }: { offsetX: number }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[55%]">
+      {Array.from({ length: GROUND_CHEVRONS }, (_, i) => {
+        const width = 30 + i * 12
+        const y = 14 * i + (9 * i * (i - 1)) / 2
+        const shift = offsetX * (1 - i / (GROUND_CHEVRONS - 1))
+        return (
+          <svg
+            key={i}
+            viewBox="0 0 24 12"
+            width={width}
+            height={width / 2}
+            className="edu-walk-guide absolute -translate-x-1/2 text-edu-mint drop-shadow-[0_0_8px_rgb(207_255_158/0.8)]"
+            style={{ top: y, left: `calc(50% + ${shift}px)`, animationDelay: `${(GROUND_CHEVRONS - 1 - i) * 0.18}s` }}
+          >
+            <path d="M2 10 L12 2 L22 10" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )
+      })}
+    </div>
+  )
+}
+
 /** Posición real (GPS) vigilada mientras la pantalla está abierta; `denied` si no hay permiso o sensor. */
 function usePosition(enabled: boolean): { position: Position | null; denied: boolean } {
   const supported = typeof navigator !== 'undefined' && Boolean(navigator.geolocation)
@@ -139,6 +165,7 @@ function Walk({ data, target, onVisited }: { data: StudentRoute; target: RouteSt
         Parada {target.position} de {data.stops.length}
       </p>
 
+      {position && !arrived && inView && <GroundPath offsetX={offsetX} />}
       {position && !arrived && (
         <div
           className="pointer-events-none absolute left-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center gap-1 text-center transition-[top,transform] duration-300"

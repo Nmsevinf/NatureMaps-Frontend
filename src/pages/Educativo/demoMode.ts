@@ -1,6 +1,6 @@
-// Modo demo del recorrido: la cámara es la real, pero se camina con pasos virtuales y el resultado
-// de la identificación se da por bueno, para poder probar la ruta en clase sin salir a la calle. La preferencia se guarda
-// en el navegador. Las fotos nunca se envían ni se guardan en este modo.
+// Modo demo del recorrido: se camina con pasos virtuales (sin GPS) para poder probar la ruta en clase
+// sin salir a la calle. La cámara y la identificación de plantas son las reales (Pl@ntNet): solo se
+// simula dónde está el alumno. En una parada la foto cuenta como válida. La preferencia se guarda en el navegador.
 
 export type DemoChoice = 'off' | 'es'
 
@@ -9,14 +9,6 @@ export const DEMO_KEY = 'naturemaps:edu-demo'
 export const DEMO_OPTIONS: { value: DemoChoice; label: string }[] = [
   { value: 'off', label: 'Real' },
   { value: 'es', label: 'Demo' },
-]
-
-/** Plantas inventadas que «identifica» la demo cuando se fotografía una planta distinta. */
-export const DEMO_PLANTS: { scientificName: string; commonName: string }[] = [
-  { scientificName: 'Jacaranda mimosifolia', commonName: 'Jacaranda' },
-  { scientificName: 'Nerium oleander', commonName: 'Adelfa' },
-  { scientificName: 'Platanus x hispanica', commonName: 'Plátano de sombra' },
-  { scientificName: 'Olea europaea', commonName: 'Olivo' },
 ]
 
 export function readDemo(): DemoChoice {
