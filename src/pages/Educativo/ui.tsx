@@ -1,4 +1,4 @@
-import { ArrowLeft, BarChart3, ClipboardList, Home, Settings as SettingsIcon, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BarChart3, Camera, ClipboardCheck, ClipboardList, Home, Leaf, MapPin, Settings as SettingsIcon, X, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { cn } from '../../utils/cn'
@@ -12,6 +12,54 @@ export function EduCard({ className, children }: { className?: string; children:
   return <div className={cn(EDU_CARD, className)}>{children}</div>
 }
 
+/** Halo animado en nuestros verdes (variante de `auth-halo`). Va detrás del contenido. */
+export function EduHalo({ className }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={cn('auth-halo edu-halo', className)}>
+      <span className="auth-halo__blob auth-halo__blob--1" />
+      <span className="auth-halo__blob auth-halo__blob--2" />
+      <span className="auth-halo__blob auth-halo__blob--3" />
+      <span className="auth-halo__blob auth-halo__blob--4" />
+    </div>
+  )
+}
+
+const STUDENT_TABS: { to: string; label: string; icon: LucideIcon; match: string[]; center?: boolean }[] = [
+  { to: '/alumno/ruta', label: 'Inicio', icon: Home, match: ['/alumno/ruta'] },
+  { to: '/alumno/ruta/mapa', label: 'Mapa de la ruta', icon: MapPin, match: ['/alumno/ruta/mapa', '/alumno/ruta/parada'] },
+  { to: '/alumno/camara', label: 'Cámara', icon: Camera, match: ['/alumno/camara'], center: true },
+  { to: '/alumno/plantas', label: 'Mis plantas', icon: Leaf, match: ['/alumno/plantas'] },
+  { to: '/alumno/test', label: 'Test final', icon: ClipboardCheck, match: ['/alumno/test', '/alumno/resultado'] },
+]
+
+/** Barra inferior flotante del alumno: inicio, mapa, cámara (centro), plantas y test. */
+export function StudentNav({ glass }: { glass?: boolean }) {
+  const { pathname } = useLocation()
+  return (
+    <nav aria-label="Navegación del alumno" className={cn('mx-auto flex h-16 items-center justify-between rounded-full px-3 shadow-[0_6px_18px_rgb(31_122_77/0.28)]', glass ? 'bg-white/30 backdrop-blur-md' : 'bg-surface/95 backdrop-blur')}>
+      {STUDENT_TABS.map((tab) => {
+        const active = tab.match.some((path) => (path === '/alumno/ruta' ? pathname === path : pathname.startsWith(path)))
+        const Icon = tab.icon
+        return (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            aria-label={tab.label}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'grid place-items-center rounded-full transition focus-visible:outline-2 focus-visible:outline-edu-green',
+              tab.center ? 'size-[60px] -translate-y-1 bg-edu-green text-white shadow-[0_4px_12px_rgb(31_122_77/0.4)]' : 'size-12',
+              !tab.center && (active ? 'bg-edu-mint text-edu-green' : glass ? 'text-white' : 'text-edu-deep'),
+            )}
+          >
+            <Icon size={tab.center ? 28 : 24} aria-hidden="true" />
+          </NavLink>
+        )
+      })}
+    </nav>
+  )
+}
+
 interface EduScreenProps {
   title: string
   subtitle?: string
@@ -23,9 +71,13 @@ interface EduScreenProps {
   /** Barra fija abajo (p. ej. «Publicar test»). */
   footer?: ReactNode
   className?: string
+  /** Cabecera con el halo verde animado (vista alumno). */
+  halo?: boolean
+  /** Barra inferior flotante del alumno. */
+  nav?: boolean
 }
 
-export function EduScreen({ title, subtitle, chip = 'VISTA PROFESOR', back, close, children, footer, className }: EduScreenProps) {
+export function EduScreen({ title, subtitle, chip = 'VISTA PROFESOR', back, close, children, footer, className, halo, nav }: EduScreenProps) {
   const navigate = useNavigate()
   const goBack = () => {
     if (typeof back === 'function') back()
@@ -34,8 +86,9 @@ export function EduScreen({ title, subtitle, chip = 'VISTA PROFESOR', back, clos
   }
   return (
     <div className={cn('flex min-h-full flex-col bg-surface text-edu-ink', className)}>
-      <header className="bg-[linear-gradient(180deg,#bfe8cf_0%,#e6f6ec_55%,#ffffff_100%)] px-4 pt-[calc(28px+var(--app-top-inset))] pb-8">
-        <div className="flex items-center justify-between">
+      <header className={cn('relative overflow-hidden px-4 pt-[calc(28px+var(--app-top-inset))] pb-8', halo ? 'edu-hero' : 'bg-[linear-gradient(180deg,#bfe8cf_0%,#e6f6ec_55%,#ffffff_100%)]')}>
+        {halo && <EduHalo />}
+        <div className="relative flex items-center justify-between">
           {back || close ? (
             <button
               type="button"
@@ -48,12 +101,15 @@ export function EduScreen({ title, subtitle, chip = 'VISTA PROFESOR', back, clos
           ) : <span />}
           <span className="rounded-full bg-edu-lilac px-3 py-1.5 text-[11px] font-bold tracking-[0.06em] text-edu-lilac-ink">{chip}</span>
         </div>
-        <h1 className="mt-3.5 font-display text-[34px] leading-[1.05] font-light text-balance break-words">{title}</h1>
-        {subtitle && <p className="mt-1 text-small">{subtitle}</p>}
+        <h1 className="relative mt-3.5 font-display text-[34px] leading-[1.05] font-light text-balance break-words">{title}</h1>
+        {subtitle && <p className="relative mt-1 text-small">{subtitle}</p>}
       </header>
       <div className="flex flex-1 flex-col gap-4 px-4 pb-6">{children}</div>
       {footer && (
-        <div className="sticky bottom-0 bg-surface px-4 pt-3.5 pb-5 shadow-[0_-6px_16px_rgb(31_122_77/0.2)]">{footer}</div>
+        <div className={cn('sticky bottom-0 px-4 pt-3.5', nav ? 'bg-surface/90 pb-2 backdrop-blur' : 'bg-surface pb-5 shadow-[0_-6px_16px_rgb(31_122_77/0.2)]')}>{footer}</div>
+      )}
+      {nav && (
+        <div className={cn('sticky bottom-0 px-4 pb-[calc(12px+env(safe-area-inset-bottom,0px))]', footer ? 'bg-surface/90 backdrop-blur' : 'pt-2')}><StudentNav /></div>
       )}
     </div>
   )

@@ -18,7 +18,7 @@ export function StudentRouteResult() {
   if (state.kind === 'parada') {
     const { stop } = state
     return (
-      <EduScreen title="¡Planta descubierta!" subtitle={stop.commonName ?? stop.name} chip={chip}
+      <EduScreen title="¡Planta descubierta!" subtitle={stop.commonName ?? stop.name} chip={chip} halo
         footer={<EduButton block onClick={() => navigate(mapa)}>Seguir la ruta</EduButton>}>
         <EduCard className="flex flex-col items-center gap-2 p-5 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-edu-soft text-edu-green"><Sparkles size={32} aria-hidden="true" /></span>
@@ -38,7 +38,7 @@ export function StudentRouteResult() {
   }
   if (state.kind === 'identificada') {
     return (
-      <EduScreen title="¡Planta identificada!" subtitle={state.name} chip={chip}
+      <EduScreen title="¡Planta identificada!" subtitle={state.name} chip={chip} halo
         footer={<div className="flex gap-3"><EduButton variant="outline" className="flex-1" onClick={() => navigate('/alumno/plantas')}>Mis plantas</EduButton><EduButton className="flex-1" onClick={() => navigate(-2)}>Seguir</EduButton></div>}>
         <EduCard className="flex flex-col items-center gap-2 p-5 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-edu-soft text-edu-green"><Leaf size={32} aria-hidden="true" /></span>
@@ -52,7 +52,7 @@ export function StudentRouteResult() {
   if (state.kind === 'otra') {
     const retry = state.position === null ? '/alumno/camara' : `/alumno/camara?parada=${state.position}`
     return (
-      <EduScreen title="No es esa planta" chip={chip}
+      <EduScreen title="No es esa planta" chip={chip} halo
         footer={<EduButton block onClick={() => navigate(retry)}>Probar otra vez</EduButton>}>
         <EduCard className="flex flex-col items-center gap-2 p-5 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-edu-rose text-edu-rose-ink"><X size={32} aria-hidden="true" /></span>
@@ -69,7 +69,7 @@ export function StudentRouteResult() {
   }
   if (state.kind === 'lejos') {
     return (
-      <EduScreen title="Todavía estás lejos" chip={chip}
+      <EduScreen title="Todavía estás lejos" chip={chip} halo
         footer={<EduButton block onClick={() => navigate(`/alumno/ruta/parada/${state.position}`)}>Volver a la parada</EduButton>}>
         <EduCard className="flex flex-col items-center gap-2 p-5 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-edu-amber text-edu-amber-ink"><MapPinOff size={32} aria-hidden="true" /></span>
@@ -79,7 +79,7 @@ export function StudentRouteResult() {
     )
   }
   return (
-    <EduScreen title="No he podido identificarla" chip={chip}
+    <EduScreen title="No he podido identificarla" chip={chip} halo
       footer={<EduButton block onClick={() => navigate(state.position === null ? '/alumno/camara' : `/alumno/camara?parada=${state.position}`)}>Hacer otra foto</EduButton>}>
       <EduCard className="flex flex-col items-center gap-2 p-5 text-center">
         <span className="grid size-16 place-items-center rounded-full bg-edu-amber text-edu-amber-ink"><SearchX size={32} aria-hidden="true" /></span>

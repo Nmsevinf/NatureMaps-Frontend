@@ -50,7 +50,7 @@ describe('acceso: inicio, modo y login', () => {
   beforeEach(() => {
     vi.spyOn(educationService, 'fetchStudentRoute').mockResolvedValue({
       hasRoute: true, className: '4º ESO B', routeName: 'Ruta del Turia', description: 'Un paseo.', distanceMeters: 2000, durationSeconds: 1500,
-      start: null, path: [], stops: [], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
+      start: null, path: [], stops: [{ position: 1, kind: 'planta', name: 'Parada 1', latitude: 0, longitude: 0, mission: true, discovered: false, method: null, clues: ['Raíces aéreas.'], observation: null, traits: [], fact: null, commonName: null, scientificName: null }], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
     })
     localStorage.clear()
     // Guardar el modo en la cuenta no sale a la red en los tests.
@@ -230,7 +230,7 @@ describe('registro', () => {
   beforeEach(() => {
     vi.spyOn(educationService, 'fetchStudentRoute').mockResolvedValue({
       hasRoute: true, className: '4º ESO B', routeName: 'Ruta del Turia', description: 'Un paseo.', distanceMeters: 2000, durationSeconds: 1500,
-      start: null, path: [], stops: [], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
+      start: null, path: [], stops: [{ position: 1, kind: 'planta', name: 'Parada 1', latitude: 0, longitude: 0, mission: true, discovered: false, method: null, clues: ['Raíces aéreas.'], observation: null, traits: [], fact: null, commonName: null, scientificName: null }], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
     })
     localStorage.clear()
     // Guardar el modo en la cuenta no sale a la red en los tests.
@@ -367,7 +367,7 @@ describe('acceso de alumnos', () => {
     })
     vi.spyOn(educationService, 'fetchStudentRoute').mockResolvedValue({
       hasRoute: true, className: '4º ESO B', routeName: 'Ruta del Turia', description: 'Un paseo.', distanceMeters: 2000, durationSeconds: 1500,
-      start: null, path: [], stops: [], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
+      start: null, path: [], stops: [{ position: 1, kind: 'planta', name: 'Parada 1', latitude: 0, longitude: 0, mission: true, discovered: false, method: null, clues: ['Raíces aéreas.'], observation: null, traits: [], fact: null, commonName: null, scientificName: null }], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
     })
     localStorage.clear()
     // Guardar el modo en la cuenta no sale a la red en los tests.
@@ -387,12 +387,12 @@ describe('acceso de alumnos', () => {
     fireEvent.change(screen.getByLabelText(/código de clase/i), { target: { value: 'vlc-2026' } })
     fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'lucia@alumnos.es' } })
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(await screen.findByRole('heading', { name: '¡Hola, Lucía!' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /¡hola, lucía!/i })).toBeInTheDocument()
     expect(studentLogin).toHaveBeenCalledWith('VLC2026', 'lucia@alumnos.es')
-    expect(screen.getByText('Bienvenido a 4º ESO B')).toBeInTheDocument()
-    expect(await screen.findByText('Ruta del Turia')).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: 'Empezar el test' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /empezar la ruta/i })).toBeInTheDocument()
+    expect(screen.getByText(/4º ESO B/)).toBeInTheDocument()
+    expect(await screen.findByText('Ruta: Ruta del Turia')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Empezar test' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /empieza la ruta/i })).toBeInTheDocument()
   })
 
   it('si el correo no está en esa clase lo dice sin entrar', async () => {
@@ -417,7 +417,7 @@ describe('acceso de alumnos', () => {
   it('un alumno no entra en el resto de la app y puede cerrar sesión', async () => {
     const logout = vi.spyOn(authService, 'logout').mockResolvedValue()
     renderAt('/inicio', STUDENT)
-    expect(await screen.findByRole('heading', { name: '¡Hola, Lucía!' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /¡hola, lucía!/i })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /cerrar sesión/i }))
     await waitFor(() => expect(logout).toHaveBeenCalled())
     expect(await screen.findByRole('heading', { name: /bienvenido/i })).toBeInTheDocument()

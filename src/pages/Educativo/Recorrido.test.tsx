@@ -43,10 +43,12 @@ describe('alumno: recorrido', () => {
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
     vi.spyOn(education, 'fetchStudentTest').mockResolvedValue({ published: false, className: '4º Primaria B', classCode: 'VLC4B', routeName: 'Ruta del Turia', questions: [], result: null })
     at('/alumno/ruta')
-    expect(await screen.findByText('Ruta del Turia')).toBeInTheDocument()
-    expect(screen.getByText('¡Hola, Lucía!')).toBeInTheDocument()
+    expect(await screen.findByText('Ruta: Ruta del Turia')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /¡hola, lucía!/i })).toBeInTheDocument()
+    expect(screen.getByText('Ruta: Ruta del Turia')).toBeInTheDocument()
+    expect(screen.getByText('Primera pista: Árbol de raíces aéreas.')).toBeInTheDocument()
     expect(screen.getByText('0 de 1 plantas')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /empezar la ruta/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /empieza la ruta/i })).toBeInTheDocument()
   })
 
   it('avisa si la clase no tiene ruta', async () => {
@@ -59,10 +61,10 @@ describe('alumno: recorrido', () => {
   it('el mapa lista las paradas: la de planta es misión y la otra no', async () => {
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
     at('/alumno/ruta/mapa')
-    expect(await screen.findByRole('img', { name: /mapa de la ruta/i })).toBeInTheDocument()
-    expect(screen.getByText('Torres de Serranos')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /misión/i })).toHaveLength(1)
-    expect(screen.getByText('0 de 1 plantas descubiertas')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: /camino de la ruta/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Parada 1, misión' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Parada 2' })).toBeInTheDocument()
+    expect(screen.getByText('2 paradas · 0/1 descubiertas')).toBeInTheDocument()
   })
 
   it('la misión enseña las pistas de una en una', async () => {

@@ -54,7 +54,7 @@ export function StudentStop() {
   }
 
   return (
-    <EduScreen title={stop.discovered ? stop.name : `Parada ${stop.position}`} subtitle="Encuentra esta planta" chip={chip} back={back}>
+    <EduScreen title={stop.discovered ? stop.name : `Parada ${stop.position}`} subtitle="Encuentra esta planta" chip={chip} back={back} halo>
       {stop.discovered && <Notice>Ya has descubierto esta planta.</Notice>}
       <EduCard className="flex flex-col gap-3 p-4">
         <SectionTitle aside={`${revealed.length}/${stop.clues.length}`}>Pistas</SectionTitle>

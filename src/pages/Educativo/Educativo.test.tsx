@@ -186,14 +186,14 @@ describe('alumno: test y resultado', () => {
     const submit = vi.spyOn(education, 'submitTest').mockResolvedValue({ correct: 1, total: 2, grade: 5, durationSeconds: 30, finishedAt: '', review: [] })
     studentAt('/alumno/test')
 
-    expect(await screen.findByRole('heading', { name: 'Pregunta 1 de 2' })).toBeInTheDocument()
+    expect(await screen.findByText('Pregunta 1 de 2')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Verdadero' }))
     expect((await screen.findByText('¡Correcto!')).closest('p')).toHaveTextContent('Con la luz.')
     expect(check).toHaveBeenCalledWith(1, 0)
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
 
-    expect(await screen.findByRole('heading', { name: 'Pregunta 2 de 2' })).toBeInTheDocument()
+    expect(await screen.findByText('Pregunta 2 de 2')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Hoja' }))
     expect(await screen.findByText(/no es esa/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Terminar' }))

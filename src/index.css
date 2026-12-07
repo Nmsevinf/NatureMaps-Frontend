@@ -1033,3 +1033,19 @@
 @keyframes adv-seedhud-spend { 0% { transform: scale(1); } 30% { transform: scale(0.88); } 100% { transform: scale(1); } }
 @keyframes adv-seedhud-delta { 0% { opacity: 0; transform: translate(-50%, -6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 10px); } }
 @media (prefers-reduced-motion: reduce) { .adv-seedhud, .adv-seedhud--low, .adv-seedhud--gain, .adv-seedhud--spend, .adv-seedhud__delta { animation: none; } }
+
+/* Modo educativo (vista alumno): el mismo halo animado de acceso, pero en nuestros verdes.
+   Sobre la cabecera clara es un brillo suave; en el camino de la ruta, un fondo verde profundo. */
+.edu-halo .auth-halo__blob { filter: blur(48px); }
+.edu-halo .auth-halo__blob--1 { background: rgb(203 239 217 / 0.9); }
+.edu-halo .auth-halo__blob--2 { background: rgb(76 183 130 / 0.38); }
+.edu-halo .auth-halo__blob--3 { background: rgb(143 208 168 / 0.5); }
+.edu-halo .auth-halo__blob--4 { background: rgb(31 122 77 / 0.28); }
+.edu-hero { background: linear-gradient(180deg, #bfe8cf 0%, #e6f6ec 62%, #ffffff 100%); }
+.edu-path-bg {
+  background: linear-gradient(180deg, #4cb782 0%, #1f7a4d 48%, #165c3a 100%);
+}
+.edu-path-bg.edu-halo .auth-halo__blob--1 { background: rgb(203 239 217 / 0.55); }
+.edu-path-bg.edu-halo .auth-halo__blob--2 { background: rgb(22 92 58 / 0.7); }
+.edu-path-bg.edu-halo .auth-halo__blob--3 { background: rgb(143 208 168 / 0.45); }
+.edu-path-bg.edu-halo .auth-halo__blob--4 { background: rgb(12 60 38 / 0.6); }
