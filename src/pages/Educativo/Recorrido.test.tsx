@@ -1,0 +1,129 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as education from '../../services/education'
+import { renderWithProviders } from '../../test/renderWithProviders'
+import type { StudentUser } from '../../types/auth'
+import type { RouteStopView, StudentRoute as RouteData } from '../../types/educationRoute'
+import { DEMO_KEY, demoOutcome } from './demoMode'
+import { StudentPlants, StudentRoute, StudentRouteMap, StudentRouteResult, StudentStop } from '.'
+
+const STUDENT: StudentUser = { kind: 'student', id: 9, name: 'Lucía García', firstName: 'Lucía', lastName: 'García', email: 'lucia@alumnos.es', role: 'alumno', classCode: 'VLC4B', className: '4º Primaria B' }
+
+const STOP: RouteStopView = {
+  position: 1, kind: 'planta', name: 'Parada 1', latitude: 39.47, longitude: -0.37, mission: true, discovered: false, method: null,
+  clues: ['Árbol de raíces aéreas.', 'Hojas pequeñas y brillantes.', 'Copa muy ancha.'],
+  observation: { question: '¿Qué tiene este árbol?', options: ['Raíces que cuelgan', 'Hojas en aguja'] },
+  traits: [], fact: null, commonName: null, scientificName: null,
+}
+const POI: RouteStopView = { ...STOP, position: 2, kind: 'poi', name: 'Torres de Serranos', mission: false, clues: [], observation: null }
+const ROUTE: RouteData = {
+  hasRoute: true, className: '4º Primaria B', routeName: 'Ruta del Turia', description: 'Un paseo por el río.', distanceMeters: 2400, durationSeconds: 1800,
+  start: { latitude: 39.47, longitude: -0.37 }, path: [{ latitude: 39.47, longitude: -0.37 }, { latitude: 39.48, longitude: -0.38 }],
+  stops: [STOP, POI], progress: { found: 0, total: 1 }, points: 0, proximityMeters: 40,
+}
+
+const screens = (
+  <Routes>
+    <Route path="/alumno/ruta" element={<StudentRoute />} />
+    <Route path="/alumno/ruta/mapa" element={<StudentRouteMap />} />
+    <Route path="/alumno/ruta/parada/:position" element={<StudentStop />} />
+    <Route path="/alumno/ruta/resultado" element={<StudentRouteResult />} />
+    <Route path="/alumno/plantas" element={<StudentPlants />} />
+    <Route path="/alumno/camara" element={<p>Cámara</p>} />
+  </Routes>
+)
+const at = (route: string | { pathname: string; state?: unknown }) => renderWithProviders(screens, { route, user: STUDENT })
+
+beforeEach(() => localStorage.clear())
+afterEach(() => vi.restoreAllMocks())
+
+describe('alumno: recorrido', () => {
+  it('presenta la ruta de la clase', async () => {
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
+    at('/alumno/ruta')
+    expect(await screen.findByText('Ruta del Turia')).toBeInTheDocument()
+    expect(screen.getByText(/1 plantas por descubrir/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /empezar la ruta/i })).toBeInTheDocument()
+  })
+
+  it('avisa si la clase no tiene ruta', async () => {
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue({ ...ROUTE, hasRoute: false })
+    at('/alumno/ruta')
+    expect(await screen.findByText(/todavía no ha elegido una ruta/i)).toBeInTheDocument()
+  })
+
+  it('el mapa lista las paradas: la de planta es misión y la otra no', async () => {
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
+    at('/alumno/ruta/mapa')
+    expect(await screen.findByRole('img', { name: /mapa de la ruta/i })).toBeInTheDocument()
+    expect(screen.getByText('Torres de Serranos')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /misión/i })).toHaveLength(1)
+    expect(screen.getByText('0 de 1 plantas descubiertas')).toBeInTheDocument()
+  })
+
+  it('la misión enseña las pistas de una en una', async () => {
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
+    at('/alumno/ruta/parada/1')
+    expect(await screen.findByText('Árbol de raíces aéreas.')).toBeInTheDocument()
+    expect(screen.queryByText('Hojas pequeñas y brillantes.')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /otra pista/i }))
+    expect(screen.getByText('Hojas pequeñas y brillantes.')).toBeInTheDocument()
+  })
+
+  it('validar por observación: un rasgo equivocado avisa y el correcto lleva al resultado', async () => {
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
+    const validate = vi.spyOn(education, 'validateStop')
+      .mockResolvedValueOnce({ validated: false, reason: 'rasgo_incorrecto', stop: STOP, points: 0, newPoints: 0 })
+      .mockResolvedValueOnce({ validated: true, reason: 'ok', stop: { ...STOP, discovered: true, name: 'Ficus', traits: ['Raíces aéreas'], fact: 'Cuelgan de las ramas.' }, points: 10, newPoints: 10 })
+    at('/alumno/ruta/parada/1')
+    fireEvent.click(await screen.findByRole('button', { name: /validar por observación/i }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Hojas en aguja' }))
+    fireEvent.click(screen.getByRole('button', { name: /confirmar lo que veo/i }))
+    expect(await screen.findByText(/no es la característica/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Raíces que cuelgan' }))
+    fireEvent.click(screen.getByRole('button', { name: /confirmar lo que veo/i }))
+    expect(await screen.findByText('¡Planta descubierta!')).toBeInTheDocument()
+    expect(screen.getByText('+10 puntos')).toBeInTheDocument()
+    expect(screen.getByText('Raíces aéreas')).toBeInTheDocument()
+    expect(validate).toHaveBeenLastCalledWith(1, { method: 'observacion', answer: 0 })
+  })
+
+  it('el selector de demo se guarda en el navegador', async () => {
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
+    at('/alumno/ruta/parada/1')
+    fireEvent.click(await screen.findByRole('radio', { name: 'Otra planta' }))
+    expect(localStorage.getItem(DEMO_KEY)).toBe('otra')
+    expect(screen.getByText(/el resultado se simula y la foto no se guarda/i)).toBeInTheDocument()
+  })
+
+  it('«No es esa planta» deja volver a probar', () => {
+    at({ pathname: '/alumno/ruta/resultado', state: { kind: 'otra', position: 1, identified: null, scientificName: null } })
+    expect(screen.getByText('No es esa planta')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /probar otra vez/i }))
+    expect(screen.getByText('Cámara')).toBeInTheDocument()
+  })
+
+  it('mis plantas muestra las identificadas y los puntos', async () => {
+    vi.spyOn(education, 'fetchStudentPlants').mockResolvedValue({
+      points: 20,
+      plants: [
+        { scientificName: 'Ficus microcarpa', commonName: 'Laurel de Indias', method: 'foto', stopPosition: 1, foundAt: '2026-12-07T10:00:00Z' },
+        { scientificName: 'Jacaranda mimosifolia', commonName: 'Jacaranda', method: 'demo', stopPosition: null, foundAt: '2026-12-07T10:05:00Z' },
+      ],
+    })
+    at('/alumno/plantas')
+    expect(await screen.findByText('Laurel de Indias')).toBeInTheDocument()
+    expect(screen.getByText('2 identificadas · 20 puntos')).toBeInTheDocument()
+    expect(screen.getByText(/Libre · Demo/)).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: /identificar una planta/i })).toBeInTheDocument())
+  })
+})
+
+describe('modo demo', () => {
+  it('«alterna» acierta y falla por turnos', () => {
+    expect([0, 1, 2, 3].map((n) => demoOutcome('alterna', n))).toEqual(['es', 'otra', 'es', 'otra'])
+    expect(demoOutcome('es', 1)).toBe('es')
+    expect(demoOutcome('otra', 0)).toBe('otra')
+  })
+})

@@ -27,7 +27,13 @@ import {
   ClassTest,
   CreateClass,
   OwnQuestion,
+  StudentCamera,
+  StudentPlants,
   StudentResult,
+  StudentRoute,
+  StudentRouteMap,
+  StudentRouteResult,
+  StudentStop,
   StudentTest,
   TeacherDashboard,
   TeacherLayout,
@@ -472,6 +478,12 @@ export default function App() {
               <Route path="/alumno/listo" element={<StudentWelcomePage />} />
               <Route path="/alumno/test" element={<StudentTest />} />
               <Route path="/alumno/resultado" element={<StudentResult />} />
+              <Route path="/alumno/ruta" element={<StudentRoute />} />
+              <Route path="/alumno/ruta/mapa" element={<StudentRouteMap />} />
+              <Route path="/alumno/ruta/parada/:position" element={<StudentStop />} />
+              <Route path="/alumno/ruta/resultado" element={<StudentRouteResult />} />
+              <Route path="/alumno/camara" element={<StudentCamera />} />
+              <Route path="/alumno/plantas" element={<StudentPlants />} />
             </Route>
 
             <Route element={<RequireAccount />}>
