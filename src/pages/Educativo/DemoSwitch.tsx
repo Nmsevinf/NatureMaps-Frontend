@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DEMO_OPTIONS, readDemo, saveDemo, type DemoChoice } from './demoMode'
 import { Segmented } from './ui'
 
-/** Selector del modo demo: «Real» usa GPS y Pl@ntNet; el resto simula el resultado de la foto. */
+/** Selector del modo demo: «Real» usa GPS y Pl@ntNet; «Demo» camina con pasos virtuales y da la foto por buena. */
 export function DemoSwitch({ onChange }: { onChange?: (choice: DemoChoice) => void }) {
   const [choice, setChoice] = useState<DemoChoice>(readDemo)
   return (
@@ -13,7 +13,7 @@ export function DemoSwitch({ onChange }: { onChange?: (choice: DemoChoice) => vo
         options={DEMO_OPTIONS}
         onChange={(value) => { setChoice(value); saveDemo(value); onChange?.(value) }}
       />
-      {choice !== 'off' && <p className="text-caption text-edu-muted">Modo demo: la cámara es real, pero el resultado se simula y la foto no se guarda.</p>}
+      {choice !== 'off' && <p className="text-caption text-edu-muted">Modo demo: caminas con pasos virtuales y la foto se da por buena. La cámara es real, pero la foto no se guarda.</p>}
     </div>
   )
 }

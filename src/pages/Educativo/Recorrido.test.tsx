@@ -5,7 +5,7 @@ import * as education from '../../services/education'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import type { StudentUser } from '../../types/auth'
 import type { RouteStopView, StudentRoute as RouteData } from '../../types/educationRoute'
-import { DEMO_KEY, demoOutcome } from './demoMode'
+import { DEMO_KEY, readDemo } from './demoMode'
 import { StudentPlants, StudentRoute, StudentRouteMap, StudentRouteResult, StudentStop, StudentWalk } from '.'
 import { markVisited, walkKey } from './walk'
 
@@ -102,9 +102,9 @@ describe('alumno: recorrido', () => {
   it('el selector de demo se guarda en el navegador', async () => {
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
     at('/alumno/ruta/parada/1')
-    fireEvent.click(await screen.findByRole('radio', { name: 'Otra planta' }))
-    expect(localStorage.getItem(DEMO_KEY)).toBe('otra')
-    expect(screen.getByText(/el resultado se simula y la foto no se guarda/i)).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('radio', { name: 'Demo' }))
+    expect(localStorage.getItem(DEMO_KEY)).toBe('es')
+    expect(screen.getByText(/la foto se da por buena/i)).toBeInTheDocument()
   })
 
   it('«No es esa planta» deja volver a probar', () => {
@@ -151,7 +151,7 @@ describe('alumno: caminar de parada en parada', () => {
     at('/alumno/ruta/caminar')
     expect(await screen.findByText(/camina hasta la parada 1 · faltan unos \d+ pasos/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /buscar la planta/i })).not.toBeInTheDocument()
-    await walkTo(20)
+    await walkTo(4)
     expect(await screen.findByText('¡Has llegado a la parada 1!')).toBeInTheDocument()
     expect(screen.getByText('Pista: Árbol de raíces aéreas.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /buscar la planta/i }))
@@ -163,7 +163,7 @@ describe('alumno: caminar de parada en parada', () => {
     const route: RouteData = { ...ROUTE, stops: [{ ...STOP, discovered: true, name: 'Ficus' }, POI], progress: { found: 1, total: 1 } }
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(route)
     at('/alumno/ruta/caminar')
-    await walkTo(20)
+    await walkTo(4)
     expect(await screen.findByText('¡Has llegado a la parada 2!')).toBeInTheDocument()
     expect(screen.getByText(/Torres de Serranos/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /terminar la ruta/i }))
@@ -183,9 +183,11 @@ describe('alumno: caminar de parada en parada', () => {
 })
 
 describe('modo demo', () => {
-  it('«alterna» acierta y falla por turnos', () => {
-    expect([0, 1, 2, 3].map((n) => demoOutcome('alterna', n))).toEqual(['es', 'otra', 'es', 'otra'])
-    expect(demoOutcome('es', 1)).toBe('es')
-    expect(demoOutcome('otra', 0)).toBe('otra')
+  it('los valores antiguos de la demo equivalen a «Demo»', () => {
+    expect(readDemo()).toBe('off')
+    for (const old of ['es', 'otra', 'alterna']) {
+      localStorage.setItem(DEMO_KEY, old)
+      expect(readDemo()).toBe('es')
+    }
   })
 })

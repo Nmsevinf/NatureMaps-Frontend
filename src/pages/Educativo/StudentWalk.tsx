@@ -9,7 +9,7 @@ import { distanceMeters } from '../Adventure/RouteOverlay'
 import { playStepSound } from '../Adventure/music'
 import { FIELD_OF_VIEW, angleDelta, bearingBetween, offsetForDelta, useHeading } from '../Adventure/useHeading'
 import { useSteps } from '../Adventure/useSteps'
-import { STRIDE_METERS, VIRTUAL_ZONE_METERS, moveAlong } from '../Adventure/virtualRoute'
+import { moveAlong } from '../Adventure/virtualRoute'
 import { DemoSwitch } from './DemoSwitch'
 import { StopIcon } from './RoutePath'
 import { readDemo } from './demoMode'
@@ -20,8 +20,10 @@ import { markVisited, nextTarget, readVisited, setArrived, walkKey } from './wal
 
 type Position = { latitude: number; longitude: number }
 
-/** En el modo demo se empieza a esta distancia de la parada: unos 15 pasos. */
-const DEMO_START_METERS = 14
+/** Modo demo: se empieza a 10 m de la parada, cada paso avanza 2,5 m y se llega a 4 m (unos 3 pasos). */
+const DEMO_START_METERS = 10
+const DEMO_STRIDE_METERS = 2.5
+const DEMO_ZONE_METERS = 4
 
 const DIRECTION_NAMES: Record<Direction, string> = {
   n: 'el norte', ne: 'el noreste', e: 'el este', se: 'el sureste', s: 'el sur', so: 'el suroeste', o: 'el oeste', no: 'el noroeste',
@@ -94,20 +96,18 @@ function Walk({ data, target, onVisited }: { data: StudentRoute; target: RouteSt
   const gps = usePosition(!virtual)
   const goal: Position = { latitude: target.latitude, longitude: target.longitude }
 
-  // Caminata virtual (modo demo): cada paso, del acelerómetro o del botón, avanza media zancada
-  // hacia donde mira el móvil; sin brújula (un ordenador) se avanza hacia la parada.
+  // Caminata virtual (modo demo): cada paso, del acelerómetro o del botón, acerca siempre a la parada,
+  // mire el móvil hacia donde mire, para que andar un poco baste para llegar.
   const startHeading = useRef(compass.heading ?? 0)
-  const headingRef = useRef<number | null>(null)
   const [virtualPos, setVirtualPos] = useState<Position>(() => moveAlong(goal, startHeading.current + 180, DEMO_START_METERS))
-  useEffect(() => { headingRef.current = compass.heading }, [compass.heading])
   const stepForward = useCallback(() => {
     playStepSound()
-    setVirtualPos((p) => moveAlong(p, headingRef.current ?? bearingBetween(p, goal), STRIDE_METERS))
+    setVirtualPos((p) => moveAlong(p, bearingBetween(p, goal), DEMO_STRIDE_METERS))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target.position])
 
   const position = virtual ? virtualPos : gps.position
-  const zone = virtual ? VIRTUAL_ZONE_METERS : data.proximityMeters
+  const zone = virtual ? DEMO_ZONE_METERS : data.proximityMeters
   const distance = position ? Math.round(distanceMeters(position, goal)) : null
   const arrived = distance !== null && distance <= zone
   const steps = useSteps(virtual && !arrived, stepForward)
@@ -174,7 +174,7 @@ function Walk({ data, target, onVisited }: { data: StudentRoute; target: RouteSt
           <>
             <p className="text-center font-bold text-pretty" aria-live="polite">
               {virtual
-                ? `Camina hasta la parada ${target.position} · faltan unos ${Math.max(0, Math.ceil(((distance ?? 0) - zone) / STRIDE_METERS))} pasos`
+                ? `Camina hasta la parada ${target.position} · faltan unos ${Math.max(0, Math.ceil(((distance ?? 0) - zone) / DEMO_STRIDE_METERS))} pasos`
                 : gps.denied
                   ? 'No puedo ver dónde estás. Activa la ubicación del móvil o prueba el modo demo.'
                   : !position
