@@ -3,6 +3,7 @@ import { fetchStudentRoute } from '../../services/education'
 import { EduButton, EduHalo, EduScreen, Loading, Notice, StudentNav } from './ui'
 import { RoutePath } from './RoutePath'
 import { useLoad } from './useLoad'
+import { furthestReached, nextTarget, readVisited, walkKey } from './walk'
 
 /** Camino de la ruta: paradas numeradas sobre un sendero, con la siguiente misión marcada. */
 export function StudentRouteMap() {
@@ -19,8 +20,15 @@ export function StudentRouteMap() {
     )
   }
   const { stops, progress, routeName, className } = route.data
-  const done = progress.total > 0 && progress.found === progress.total
-  const open = (position: number) => navigate(stops[position - 1]?.mission ? `/alumno/ruta/parada/${position}` : '/alumno/ruta/mapa')
+  const visited = readVisited(walkKey(route.data))
+  const target = nextTarget(stops, visited)
+  const furthest = furthestReached(stops, visited)
+  const done = target === null
+  // Hacia la parada que toca se camina; las plantas que ya quedaron atrás se abren para ver sus pistas.
+  const open = (position: number) => {
+    if (position === target?.position) navigate('/alumno/ruta/caminar')
+    else if (stops[position - 1]?.mission) navigate(`/alumno/ruta/parada/${position}`)
+  }
 
   return (
     <div className="flex min-h-full flex-col bg-surface text-edu-ink">
@@ -35,7 +43,7 @@ export function StudentRouteMap() {
       <section aria-label="Camino de la ruta" className="edu-path-bg edu-halo relative flex-1 overflow-hidden pb-40">
         <EduHalo />
         <div className="relative">
-          <RoutePath stops={stops} onSelect={open} />
+          <RoutePath stops={stops} target={target?.position ?? null} furthest={furthest} onSelect={open} />
           {done && (
             <p role="status" className="mx-6 -mt-4 rounded-full bg-edu-lilac px-5 py-3 text-center font-bold text-edu-lilac-ink shadow-edu">
               ¡Enhorabuena!<span className="block text-small font-semibold">¡Has llegado hasta el final de la ruta!</span>

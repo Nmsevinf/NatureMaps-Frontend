@@ -13,13 +13,12 @@ export function StudentRouteResult() {
   const [added, setAdded] = useState(false)
   if (!state) return <Navigate to="/alumno/ruta/mapa" replace />
   const chip = 'VISTA ALUMNO'
-  const mapa = '/alumno/ruta/mapa'
 
   if (state.kind === 'parada') {
     const { stop } = state
     return (
       <EduScreen title="¡Planta descubierta!" subtitle={stop.commonName ?? stop.name} chip={chip} halo
-        footer={<EduButton block onClick={() => navigate(mapa)}>Seguir la ruta</EduButton>}>
+        footer={<EduButton block onClick={() => navigate('/alumno/ruta/caminar')}>Seguir la ruta</EduButton>}>
         <EduCard className="flex flex-col items-center gap-2 p-5 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-edu-soft text-edu-green"><Sparkles size={32} aria-hidden="true" /></span>
           <p className="font-display text-[26px] leading-tight font-light">{stop.name}</p>

@@ -5,7 +5,9 @@ import { useAuth } from '../../context/useAuth'
 import { fetchStudentRoute, fetchStudentTest } from '../../services/education'
 import { formatNumber } from './constants'
 import { EduButton, EduCard, EduScreen, Loading, Notice } from './ui'
+import { StopIcon } from './RoutePath'
 import { useLoad } from './useLoad'
+import { furthestReached, nextTarget, readVisited, walkKey } from './walk'
 
 const KM = (meters: number) => `${(meters / 1000).toFixed(1).replace('.', ',')} km`
 
@@ -42,10 +44,12 @@ export function StudentRoute() {
     )
   }
   const data = route.data
-  const next = data.stops.find((stop) => stop.mission && !stop.discovered)
+  const visited = readVisited(walkKey(data))
+  const next = nextTarget(data.stops, visited)
+  const started = furthestReached(data.stops, visited) > 0
   const finished = test.data?.result ?? null
   const steps = [
-    { text: 'Sigue el camino marcado hasta la siguiente parada.', done: false },
+    { text: 'Camina siguiendo la flecha de la cámara hasta la parada.', done: false },
     { text: 'Busca la planta que describe la pista.', done: false },
     { text: 'Haz una foto y confirma lo que ves.', done: false },
   ]
@@ -70,12 +74,17 @@ export function StudentRoute() {
           </div>
           <EduCard className="flex flex-col gap-3 overflow-hidden p-0">
             <div className="edu-hero edu-halo relative grid h-28 place-items-center overflow-hidden" aria-hidden="true">
-              <Leaf size={48} className="relative text-edu-green" />
+              <span className="relative text-edu-green"><StopIcon kind={next?.kind ?? 'planta'} size={48} /></span>
             </div>
             <div className="flex flex-col gap-3 px-4 pb-4">
-              <h3 className="text-[18px] font-bold">{next ? `Encuentra la planta de la parada ${next.position}` : '¡Has descubierto todas las plantas!'}</h3>
-              {next && next.clues[0] && <p className="text-small text-edu-muted">Primera pista: {next.clues[0]}</p>}
-              {next && (
+              <h3 className="text-[18px] font-bold">
+                {!next ? '¡Has llegado al final de la ruta!'
+                  : next.mission ? `Camina hasta la parada ${next.position} y encuentra su planta`
+                    : `Camina hasta la parada ${next.position}: ${next.name}`}
+              </h3>
+              {next?.mission && next.clues[0] && <p className="text-small text-edu-muted">Primera pista: {next.clues[0]}</p>}
+              {next && !next.mission && <p className="text-small text-edu-muted">{next.kind === 'sponsor' ? 'Comercio colaborador' : 'Parada cultural'} de tu ruta: no hay que identificar nada, solo llegar.</p>}
+              {next?.mission && (
                 <ul className="flex flex-col gap-2">
                   {steps.map((step) => (
                     <li key={step.text} className="flex items-start gap-2.5 text-small">
@@ -85,8 +94,8 @@ export function StudentRoute() {
                   ))}
                 </ul>
               )}
-              <EduButton block onClick={() => navigate(next ? `/alumno/ruta/parada/${next.position}` : '/alumno/ruta/mapa')}>
-                {next ? (data.progress.found > 0 ? '¡Sigue la ruta!' : '¡Empieza la ruta!') : 'Ver mi ruta'}
+              <EduButton block onClick={() => navigate(next ? '/alumno/ruta/caminar' : '/alumno/ruta/mapa')}>
+                {next ? (started ? '¡Sigue la ruta!' : '¡Empieza la ruta!') : 'Ver mi ruta'}
               </EduButton>
               {next && <EduButton variant="outline" block onClick={() => navigate('/alumno/ruta/mapa')}>Ver el camino</EduButton>}
             </div>

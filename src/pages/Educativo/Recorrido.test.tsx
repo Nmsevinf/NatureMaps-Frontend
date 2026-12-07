@@ -6,7 +6,10 @@ import { renderWithProviders } from '../../test/renderWithProviders'
 import type { StudentUser } from '../../types/auth'
 import type { RouteStopView, StudentRoute as RouteData } from '../../types/educationRoute'
 import { DEMO_KEY, demoOutcome } from './demoMode'
-import { StudentPlants, StudentRoute, StudentRouteMap, StudentRouteResult, StudentStop } from '.'
+import { StudentPlants, StudentRoute, StudentRouteMap, StudentRouteResult, StudentStop, StudentWalk } from '.'
+import { markVisited, walkKey } from './walk'
+
+vi.mock('../Adventure/music', () => ({ playStepSound: vi.fn(), playRewardSound: vi.fn() }))
 
 const STUDENT: StudentUser = { kind: 'student', id: 9, name: 'Lucía García', firstName: 'Lucía', lastName: 'García', email: 'lucia@alumnos.es', role: 'alumno', classCode: 'VLC4B', className: '4º Primaria B' }
 
@@ -27,6 +30,7 @@ const screens = (
   <Routes>
     <Route path="/alumno/ruta" element={<StudentRoute />} />
     <Route path="/alumno/ruta/mapa" element={<StudentRouteMap />} />
+    <Route path="/alumno/ruta/caminar" element={<StudentWalk />} />
     <Route path="/alumno/ruta/parada/:position" element={<StudentStop />} />
     <Route path="/alumno/ruta/resultado" element={<StudentRouteResult />} />
     <Route path="/alumno/plantas" element={<StudentPlants />} />
@@ -62,8 +66,9 @@ describe('alumno: recorrido', () => {
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
     at('/alumno/ruta/mapa')
     expect(await screen.findByRole('region', { name: /camino de la ruta/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Parada 1, misión' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Parada 2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Parada 1, misión, siguiente' })).toBeEnabled()
+    // El punto cultural lleva su nombre e icono propios y queda bloqueado hasta llegar a él.
+    expect(screen.getByRole('button', { name: 'Parada 2, punto cultural: Torres de Serranos' })).toBeDisabled()
     expect(screen.getByText('2 paradas · 0/1 descubiertas')).toBeInTheDocument()
   })
 
@@ -122,6 +127,58 @@ describe('alumno: recorrido', () => {
     expect(screen.getByText('2 identificadas · 20 puntos')).toBeInTheDocument()
     expect(screen.getByText(/Libre · Demo/)).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('button', { name: /identificar una planta/i })).toBeInTheDocument())
+  })
+})
+
+describe('alumno: caminar de parada en parada', () => {
+  const walkDemo = () => localStorage.setItem(DEMO_KEY, 'es')
+  const walkTo = async (steps: number) => {
+    const button = await screen.findByRole('button', { name: /dar un paso/i })
+    for (let step = 0; step < steps; step++) fireEvent.click(button)
+  }
+
+  it('el inicio manda a caminar hasta la siguiente parada, no a saltar a la planta', async () => {
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue({ ...ROUTE, stops: [{ ...STOP, discovered: true, name: 'Ficus' }, POI], progress: { found: 1, total: 1 } })
+    vi.spyOn(education, 'fetchStudentTest').mockResolvedValue({ published: false, className: '4º Primaria B', classCode: 'VLC4B', routeName: 'Ruta del Turia', questions: [], result: null })
+    at('/alumno/ruta')
+    expect(await screen.findByText('Camina hasta la parada 2: Torres de Serranos')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /sigue la ruta/i })).toBeInTheDocument()
+  })
+
+  it('caminando se llega a la planta y se puede ir a buscarla', async () => {
+    walkDemo()
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
+    at('/alumno/ruta/caminar')
+    expect(await screen.findByText(/camina hasta la parada 1 · faltan unos \d+ pasos/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /buscar la planta/i })).not.toBeInTheDocument()
+    await walkTo(20)
+    expect(await screen.findByText('¡Has llegado a la parada 1!')).toBeInTheDocument()
+    expect(screen.getByText('Pista: Árbol de raíces aéreas.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /buscar la planta/i }))
+    expect(await screen.findByText('Árbol de raíces aéreas.')).toBeInTheDocument()
+  })
+
+  it('un punto cultural se visita y se recuerda: la siguiente vez ya no es el destino', async () => {
+    walkDemo()
+    const route: RouteData = { ...ROUTE, stops: [{ ...STOP, discovered: true, name: 'Ficus' }, POI], progress: { found: 1, total: 1 } }
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(route)
+    at('/alumno/ruta/caminar')
+    await walkTo(20)
+    expect(await screen.findByText('¡Has llegado a la parada 2!')).toBeInTheDocument()
+    expect(screen.getByText(/Torres de Serranos/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /terminar la ruta/i }))
+    await waitFor(() => expect(screen.getByRole('region', { name: /camino de la ruta/i })).toBeInTheDocument())
+    expect(JSON.parse(localStorage.getItem(walkKey(route)) ?? '[]')).toEqual([2])
+  })
+
+  it('con todas las paradas alcanzadas se vuelve al camino', async () => {
+    walkDemo()
+    const route: RouteData = { ...ROUTE, stops: [{ ...STOP, discovered: true, name: 'Ficus' }, POI], progress: { found: 1, total: 1 } }
+    markVisited(walkKey(route), 2)
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(route)
+    at('/alumno/ruta/caminar')
+    expect(await screen.findByRole('region', { name: /camino de la ruta/i })).toBeInTheDocument()
+    expect(screen.getByText(/has llegado hasta el final de la ruta/i)).toBeInTheDocument()
   })
 })
 
