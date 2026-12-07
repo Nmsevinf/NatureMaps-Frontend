@@ -69,7 +69,7 @@ export function StudentTest() {
 
   return (
     <EduScreen title={test.data.routeName ? `Test sobre ${test.data.routeName}` : 'Test final'} subtitle="Con este test verás cuánto has aprendido sobre las plantas de tu ruta." chip={test.data.className} halo close="/alumno/ruta">
-      <p className="-mt-2 text-center text-body font-bold">Pregunta {index + 1} de {questions.length}</p>
+      <p className="relative -mt-2 text-center text-body font-bold">Pregunta {index + 1} de {questions.length}</p>
       <div
         role="progressbar"
         aria-label="Progreso del test"
