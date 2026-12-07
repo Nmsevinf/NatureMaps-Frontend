@@ -28,12 +28,15 @@ export function markVisited(key: string, position: number) {
   } catch { /* sin almacenamiento: al volver se pedirá llegar otra vez */ }
 }
 
-/** Última parada alcanzada (0 si no se ha alcanzado ninguna). */
+/** Paradas superadas en orden desde el principio: se camina de una en una, aunque haya otra planta ya descubierta más adelante. */
 export function furthestReached(stops: RouteStopView[], visited: number[]): number {
-  return stops.reduce((best, stop) => {
+  let count = 0
+  for (const stop of stops) {
     const reached = stop.mission ? stop.discovered : visited.includes(stop.position)
-    return reached ? Math.max(best, stop.position) : best
-  }, 0)
+    if (!reached) break
+    count = stop.position
+  }
+  return count
 }
 
 /** La parada hacia la que toca caminar, o null si ya se ha llegado a la última. */

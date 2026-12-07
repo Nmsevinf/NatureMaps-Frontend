@@ -145,6 +145,13 @@ describe('alumno: caminar de parada en parada', () => {
     expect(screen.getByRole('button', { name: /sigue la ruta/i })).toBeInTheDocument()
   })
 
+  it('una planta ya descubierta más adelante no da la ruta por terminada', async () => {
+    walkDemo()
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue({ ...ROUTE, stops: [STOP, { ...POI, position: 2 }, { ...STOP, position: 3, discovered: true, name: 'Ficus' }], progress: { found: 1, total: 2 } })
+    at('/alumno/ruta/caminar')
+    expect(await screen.findByText(/camina hasta la parada 1 · faltan/i)).toBeInTheDocument()
+  })
+
   it('caminando se llega a la planta y se puede ir a buscarla', async () => {
     walkDemo()
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
