@@ -53,7 +53,7 @@ describe('alumno: cámara del recorrido', () => {
     expect(plantnet).toHaveBeenCalledTimes(1)
     expect(validate).not.toHaveBeenCalled()
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ method: 'foto', scientificName: 'Monstera deliciosa' }))
-    expect(open).toHaveBeenCalledWith(expect.objectContaining({ scientificName: expect.any(String) }), null)
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ scientificName: expect.any(String) }), 'data:image/jpeg;base64,AAAA')
   })
 
   it('en la parada la misma foto valida la misión', async () => {

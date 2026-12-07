@@ -482,7 +482,7 @@ export default function App() {
               <Route path="/alumno/ruta/mapa" element={<StudentRouteMap />} />
               <Route path="/alumno/ruta/parada/:position" element={<StudentStop />} />
               <Route path="/alumno/ruta/resultado" element={<StudentRouteResult />} />
-              <Route path="/alumno/camara" element={<StudentCamera onOpenSpecies={handleOpenSpecies} />} />
+              <Route path="/alumno/camara" element={<StudentCamera onOpenSpecies={handleSavePhotoToFicha} />} />
               <Route path="/alumno/ruta/caminar" element={<StudentWalk />} />
               <Route path="/alumno/plantas" element={<StudentPlants />} />
             </Route>

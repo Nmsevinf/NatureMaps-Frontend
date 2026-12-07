@@ -69,11 +69,11 @@ export function StudentCamera({ onOpenSpecies }: { onOpenSpecies?: (match: Plant
 
   const go = (state: RouteResultState) => navigate('/alumno/ruta/resultado', { state })
 
-  async function identified(match: PlantMatch, method: 'foto') {
+  async function identified(match: PlantMatch, method: 'foto', photo: string) {
     const name = match.commonNames[0] ?? match.scientificName
     const added = await addStudentPlant({ scientificName: match.scientificName, commonName: name, method })
     if (added.added) playRewardSound()
-    onOpenSpecies?.(match, null)
+    onOpenSpecies?.(match, photo)
     go({ kind: 'identificada', name, scientificName: match.scientificName, added: added.added, points: added.points })
   }
 
@@ -94,11 +94,11 @@ export function StudentCamera({ onOpenSpecies }: { onOpenSpecies?: (match: Plant
       const result = await identifyPlant(dataUrlToBlob(dataUrl))
       const best = result.bestMatch ? result.results[0] : undefined
       if (!best) { go({ kind: 'sin-identificar', position: requested }); return }
-      if (demo) { await identified(best, 'foto'); return }
+      if (demo) { await identified(best, 'foto', dataUrl); return }
       const commonName = best.commonNames[0] ?? best.scientificName
       const here = await currentPosition()
       const position = requested ?? (await stopHere(false, here)).position
-      if (position === null) { await identified(best, 'foto'); return }
+      if (position === null) { await identified(best, 'foto', dataUrl); return }
       const check = await validateStop(position, { method: 'foto', scientificName: best.scientificName, ...here })
       if (check.validated) {
         playRewardSound()
