@@ -152,6 +152,19 @@ describe('alumno: caminar de parada en parada', () => {
     expect(await screen.findByText(/camina hasta la parada 1 · faltan/i)).toBeInTheDocument()
   })
 
+  it('«Reiniciar la ruta» borra el avance y vuelve a la parada 1', async () => {
+    const stops = [{ ...STOP, discovered: true, name: 'Ficus' }, POI]
+    vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue({ ...ROUTE, stops, progress: { found: 1, total: 1 } })
+    vi.spyOn(education, 'fetchStudentTest').mockResolvedValue({ published: false, className: '4º Primaria B', classCode: 'VLC4B', routeName: 'Ruta del Turia', questions: [], result: null })
+    const reset = vi.spyOn(education, 'resetStudentRoute').mockResolvedValue({ ...ROUTE, stops: [STOP, POI], progress: { found: 0, total: 1 } })
+    localStorage.setItem('naturemaps:edu-walk:4º Primaria B:Ruta del Turia', '[2]')
+    at('/alumno/ruta')
+    fireEvent.click(await screen.findByRole('button', { name: /reiniciar la ruta/i }))
+    expect(await screen.findByText('Camina hasta la parada 1 y encuentra su planta')).toBeInTheDocument()
+    expect(reset).toHaveBeenCalled()
+    expect(localStorage.getItem('naturemaps:edu-walk:4º Primaria B:Ruta del Turia')).toBeNull()
+  })
+
   it('caminando se llega a la planta y se puede ir a buscarla', async () => {
     walkDemo()
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)

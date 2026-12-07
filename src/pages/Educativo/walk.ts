@@ -6,6 +6,7 @@ import type { RouteStopView, StudentRoute } from '../../types/educationRoute'
 // alcanzada, sea planta o no: así se camina de parada en parada sin saltarse ninguna.
 
 const KEY = 'naturemaps:edu-walk'
+const ARRIVED_KEY = 'naturemaps:edu-at'
 
 export function walkKey(route: Pick<StudentRoute, 'className' | 'routeName'>): string {
   return `${KEY}:${route.className}:${route.routeName ?? ''}`
@@ -28,6 +29,11 @@ export function markVisited(key: string, position: number) {
   } catch { /* sin almacenamiento: al volver se pedirá llegar otra vez */ }
 }
 
+/** Olvida las paradas culturales visitadas y dónde «ha llegado» el alumno, para volver a empezar la ruta. */
+export function resetWalk(key: string) {
+  try { localStorage.removeItem(key); sessionStorage.removeItem(ARRIVED_KEY) } catch { /* sin almacenamiento: no hay nada que borrar */ }
+}
+
 /** Paradas superadas en orden desde el principio: se camina de una en una, aunque haya otra planta ya descubierta más adelante. */
 export function furthestReached(stops: RouteStopView[], visited: number[]): number {
   let count = 0
@@ -48,8 +54,6 @@ export function nextTarget(stops: RouteStopView[], visited: number[]): RouteStop
 export function isDone(stop: RouteStopView, furthest: number): boolean {
   return stop.mission ? stop.discovered : stop.position <= furthest
 }
-
-const ARRIVED_KEY = 'naturemaps:edu-at'
 
 /** En el modo demo no hay GPS: se recuerda en qué parada ha «llegado» el alumno caminando. */
 export function setArrived(position: number | null) {

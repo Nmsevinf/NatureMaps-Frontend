@@ -1,13 +1,14 @@
-import { Camera, Check, Footprints, Leaf, LogOut } from 'lucide-react'
+import { Camera, Check, Footprints, Leaf, LogOut, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../../context/useApp'
 import { useAuth } from '../../context/useAuth'
-import { fetchStudentRoute, fetchStudentTest } from '../../services/education'
+import { fetchStudentRoute, fetchStudentTest, resetStudentRoute } from '../../services/education'
 import { formatNumber } from './constants'
 import { EduButton, EduCard, EduScreen, Loading, Notice } from './ui'
 import { StopIcon } from './RoutePath'
 import { useLoad } from './useLoad'
-import { furthestReached, nextTarget, readVisited, walkKey } from './walk'
+import { furthestReached, nextTarget, readVisited, resetWalk, walkKey } from './walk'
 
 const KM = (meters: number) => `${(meters / 1000).toFixed(1).replace('.', ',')} km`
 
@@ -23,6 +24,8 @@ export function StudentRoute() {
   const { user, signOut } = useAuth()
   const route = useLoad(fetchStudentRoute, 'alumno-ruta')
   const test = useLoad(fetchStudentTest, 'alumno-test')
+  const [resetting, setResetting] = useState(false)
+  const [resetError, setResetError] = useState<string | null>(null)
   const chip = 'VISTA ALUMNO'
   const name = user?.role === 'alumno' ? user.firstName : ''
 
@@ -30,6 +33,20 @@ export function StudentRoute() {
     setMode(null)
     await signOut()
     navigate('/', { replace: true })
+  }
+  const restart = async () => {
+    if (!route.data) return
+    setResetting(true)
+    setResetError(null)
+    try {
+      const fresh = await resetStudentRoute()
+      resetWalk(walkKey(route.data))
+      route.setData(fresh)
+    } catch {
+      setResetError('No se pudo reiniciar la ruta. Inténtalo de nuevo.')
+    } finally {
+      setResetting(false)
+    }
   }
   const logoutButton = <EduButton variant="outline" block onClick={() => void logout()}><LogOut size={20} aria-hidden="true" />Cerrar sesión</EduButton>
 
@@ -126,6 +143,12 @@ export function StudentRoute() {
         {test.error && <p className="text-small text-edu-rose-ink">{test.error}</p>}
       </EduCard>
       <EduButton variant="outline" block onClick={() => navigate('/alumno/camara')}><Camera size={20} aria-hidden="true" />Identificar una planta</EduButton>
+      {data.hasRoute && (
+        <>
+          <EduButton variant="outline" block disabled={resetting} onClick={() => void restart()}><RotateCcw size={20} aria-hidden="true" />Reiniciar la ruta</EduButton>
+          {resetError && <Notice tone="error">{resetError}</Notice>}
+        </>
+      )}
       {logoutButton}
     </EduScreen>
   )

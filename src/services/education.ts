@@ -92,6 +92,9 @@ export const submitTest = (answers: { questionId: number; choice: number }[], du
 
 export const fetchStudentRoute = () => request<StudentRoute>('/educativo/ruta')
 
+/** Reinicia la ruta del alumno: borra las plantas descubiertas en sus paradas (las identificadas por libre se quedan). */
+export const resetStudentRoute = () => request<StudentRoute>('/educativo/ruta', { method: 'DELETE' })
+
 export const validateStop = (position: number, body: StopValidationRequest) =>
   request<StopValidation>(`/educativo/ruta/paradas/${position}/validar`, json('POST', body))
 
