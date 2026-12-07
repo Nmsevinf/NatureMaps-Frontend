@@ -19,9 +19,33 @@ import type {
 import type { FichaEspecie, IdentificacionFicha } from './pages/FichaPlanta';
 import { ArticlePage, Discover } from './pages/Discover';
 import { GreenAreaPage } from './pages/GreenArea';
+import {
+  ClassLayout,
+  ClassPicker,
+  ClassResults,
+  ClassStudents,
+  ClassTest,
+  CreateClass,
+  OwnQuestion,
+  StudentResult,
+  StudentTest,
+  TeacherDashboard,
+  TeacherLayout,
+} from './pages/Educativo';
 import { Home } from './pages/Home';
 import { FloweringPlants } from './pages/FloweringPlants';
 import { ModeSelect } from './pages/ModeSelect';
+import {
+  HomeRedirect,
+  LoginPage,
+  PublicOnly,
+  RegisterPage,
+  RequireAccount,
+  ScopeSelectPage,
+  StudentAccessPage,
+  StudentWelcomePage,
+  WelcomePage,
+} from './pages/Auth';
 import { NotFound } from './pages/NotFound';
 import { RoutesList } from './pages/RoutesList';
 import { RouteDetail } from './pages/RouteDetail';
@@ -120,7 +144,7 @@ function fotosDeFicha(especie: FichaEspecie, pendingPhoto?: string | null): stri
 }
 
 export default function App() {
-  const { mode, lang, setLang, t } = useApp();
+  const { lang, setLang, t, mode } = useApp();
   const frameScale = useAppFrameScale();
   const navigate = useNavigate();
   const location = useLocation();
@@ -386,11 +410,42 @@ export default function App() {
       <div className="app-frame" style={{ zoom: frameScale }}>
         <div className="flex h-full flex-col" inert={fichaVisible}>
           <Routes>
-            <Route path="/" element={<Navigate to={mode ? '/inicio' : '/modo'} replace />} />
+            <Route path="/" element={<HomeRedirect />} />
 
+            {/* Acceso: INICIO → Personal/Académico → login o registro (o alumno). */}
+            <Route element={<FullLayout />}>
+              <Route element={<PublicOnly />}>
+                <Route path="/bienvenida" element={<WelcomePage />} />
+                <Route path="/acceso" element={<ScopeSelectPage />} />
+                <Route path="/login/personal" element={<LoginPage scope="personal" />} />
+                <Route path="/login/academico" element={<LoginPage scope="academico" />} />
+                <Route path="/registro/personal" element={<RegisterPage scope="personal" />} />
+                <Route path="/registro/academico" element={<RegisterPage scope="academico" />} />
+                <Route path="/alumno" element={<StudentAccessPage />} />
+              </Route>
+              <Route path="/alumno/listo" element={<StudentWelcomePage />} />
+              <Route path="/alumno/test" element={<StudentTest />} />
+              <Route path="/alumno/resultado" element={<StudentResult />} />
+            </Route>
+
+            <Route element={<RequireAccount />}>
+            {/* Modo educativo (profesor): panel, clases, resultados y test final. */}
+            <Route element={<TeacherLayout />}>
+              <Route path="/profesor" element={<TeacherDashboard />} />
+              <Route path="/profesor/resultados" element={<ClassPicker tab="resultados" />} />
+              <Route path="/profesor/tests" element={<ClassPicker tab="test" />} />
+              <Route path="/profesor/clases/nueva" element={<CreateClass />} />
+              <Route path="/profesor/clases/:code" element={<ClassLayout />}>
+                <Route index element={<Navigate to="resultados" replace />} />
+                <Route path="resultados" element={<ClassResults />} />
+                <Route path="alumnos" element={<ClassStudents />} />
+                <Route path="test" element={<ClassTest />} />
+                <Route path="test/pregunta" element={<OwnQuestion />} />
+              </Route>
+            </Route>
             <Route element={<TabLayout />}>
               <Route path="/inicio" element={<Home />} />
-              <Route path="/ajustes" element={<Settings language={lang} onBack={() => navigate('/inicio')} />} />
+              <Route path="/ajustes" element={<Settings language={lang} onBack={() => navigate(mode === 'educativo' ? '/profesor' : '/inicio')} />} />
               <Route
                 path="/escanear"
                 element={
@@ -501,6 +556,7 @@ export default function App() {
                 }
               />
               <Route path="*" element={<NotFound />} />
+            </Route>
             </Route>
           </Routes>
         </div>

@@ -37,6 +37,8 @@
   --color-surface: oklch(1 0 0);
   --color-surface-2: oklch(0.958 0.008 95);
   --color-danger: oklch(0.6 0.165 25);
+  /* Rojo de los errores de acceso: 6:1 sobre blanco (el danger normal se queda en 4.3:1). */
+  --color-danger-strong: #b3261e;
 
   /* Acento verde de marca (la paleta es fija, no cambia por modo) */
   --color-accent: oklch(0.445 0.088 151);
@@ -88,6 +90,25 @@
     0 0 0 1px rgb(0 0 0 / 0.06),
     0 1px 2px rgb(0 0 0 / 0.05),
     0 6px 16px -6px rgb(0 0 0 / 0.08);
+  /* Modo educativo: pantalla blanca con un difuminado verde arriba y módulos con contorno resaltado. */
+  --color-edu-ink: #12312f;
+  --color-edu-green: #1f7a4d;
+  --color-edu-leaf: #4cb782;
+  --color-edu-line: #8fd0a8;
+  --color-edu-soft: #e3f5ea;
+  --color-edu-mint: #cbefd9;
+  --color-edu-deep: #165c3a;
+  --color-edu-muted: #3f6b52;
+  --color-edu-track: #cde5d6;
+  --color-edu-lilac: #e4dcfa;
+  --color-edu-lilac-ink: #4b2f9e;
+  --color-edu-amber: #fcebcb;
+  --color-edu-amber-ink: #6b3e00;
+  --color-edu-rose: #fde7f0;
+  --color-edu-rose-ink: #8a2150;
+  --color-edu-blue: #e1ecfb;
+  --color-edu-blue-ink: #1f4f96;
+  --shadow-edu: 0 6px 14px rgb(31 122 77 / 0.2);
   --shadow-catalog-card:
     0 6px 20px -4px rgb(142 192 194 / 0.28),
     0 2px 6px -1px rgb(0 0 0 / 0.04);
@@ -747,4 +768,74 @@
 
 @media (prefers-reduced-motion: reduce) {
   .plant-pin-pop .plant-pin__icon { animation: none; }
+}
+
+/* Halos animados del fondo de las pantallas de acceso (imitan el shader «Moving gradient»
+   del Figma). Solo se anima transform, que el móvil resuelve en la GPU sin repintar. */
+.auth-halo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Fondo de las pantallas de acceso con los mismos turquesas que el hero del
+   Inicio: hero-teal arriba, hero-mid en el centro y hero-ink abajo. */
+.auth-bg {
+  background:
+    radial-gradient(ellipse 70% 18% at 50% 0%, oklch(0.75 0.1 194 / 0.45) 0%, transparent 80%),
+    linear-gradient(180deg, oklch(0.6 0.095 198) 0%, oklch(0.68 0.105 196) 32%, oklch(0.68 0.105 196) 55%, oklch(0.48 0.09 198) 100%);
+}
+.auth-halo__blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  will-change: transform;
+  animation: auth-halo-drift var(--halo-duration) ease-in-out infinite alternate;
+}
+.auth-halo__blob--1 {
+  /* Brillo menta arriba (hero-glow del Inicio) */
+  top: -12%; left: -25%; width: 85%; height: 45%;
+  background: rgb(99 231 212 / 0.55);
+  --halo-duration: 3.5s; --halo-x: 45%; --halo-y: 30%; --halo-scale: 1.15;
+}
+.auth-halo__blob--2 {
+  /* Sombra turquesa oscura a la derecha */
+  top: 22%; right: -35%; width: 80%; height: 42%;
+  background: rgb(31 145 149 / 0.55);
+  --halo-duration: 4s; --halo-x: -40%; --halo-y: 20%; --halo-scale: 1.2;
+}
+.auth-halo__blob--3 {
+  /* Luz turquesa en el centro */
+  top: 48%; left: -20%; width: 75%; height: 38%;
+  background: rgb(99 231 212 / 0.4);
+  --halo-duration: 4.5s; --halo-x: 50%; --halo-y: -25%; --halo-scale: 0.9;
+}
+.auth-halo__blob--4 {
+  /* Sombra profunda abajo */
+  bottom: -18%; right: -15%; width: 90%; height: 40%;
+  background: rgb(0 109 112 / 0.6);
+  --halo-duration: 3.8s; --halo-x: -35%; --halo-y: -15%; --halo-scale: 1.1;
+}
+@keyframes auth-halo-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(var(--halo-x), var(--halo-y), 0) scale(var(--halo-scale)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-halo__blob { animation: none; }
+}
+
+/* Viñeta: oscurece solo la zona detrás de los títulos y textos blancos de las
+   pantallas de acceso para que se lean sobre la parte clara del halo. */
+.auth-vignette {
+  position: relative;
+  isolation: isolate;
+}
+
+.auth-vignette::before {
+  content: '';
+  position: absolute;
+  inset: -14px -44px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(0 50 60 / 0.42), rgb(0 50 60 / 0.22) 55%, transparent);
 }
