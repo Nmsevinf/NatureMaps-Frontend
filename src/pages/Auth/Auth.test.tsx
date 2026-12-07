@@ -5,13 +5,13 @@ import * as authService from '../../services/auth'
 import * as educationService from '../../services/education'
 import { renderWithProviders, TEST_TEACHER, TEST_USER } from '../../test/renderWithProviders'
 import type { SessionUser, StudentUser } from '../../types/auth'
+import { StudentRoute } from '../Educativo'
 import { ModeSelect } from '../ModeSelect'
 import { LoginPage } from './LoginPage'
 import { RegisterPage } from './RegisterPage'
 import { HomeRedirect, PublicOnly, RequireAccount } from './RequireAccount'
 import { ScopeSelectPage } from './ScopeSelectPage'
 import { StudentAccessPage } from './StudentAccessPage'
-import { StudentWelcomePage } from './StudentWelcomePage'
 import { WelcomePage } from './WelcomePage'
 
 const STUDENT: StudentUser = {
@@ -30,7 +30,7 @@ const screens = (
       <Route path="/registro/academico" element={<RegisterPage scope="academico" />} />
       <Route path="/alumno" element={<StudentAccessPage />} />
     </Route>
-    <Route path="/alumno/listo" element={<StudentWelcomePage />} />
+    <Route path="/alumno/ruta" element={<StudentRoute />} />
     <Route path="/" element={<HomeRedirect />} />
     <Route element={<RequireAccount />}>
       <Route path="/inicio" element={<p>Pantalla de inicio</p>} />
@@ -48,6 +48,10 @@ const prefs = () => JSON.parse(localStorage.getItem('naturemaps:prefs') ?? '{}')
 
 describe('acceso: inicio, modo y login', () => {
   beforeEach(() => {
+    vi.spyOn(educationService, 'fetchStudentRoute').mockResolvedValue({
+      hasRoute: true, className: '4º ESO B', routeName: 'Ruta del Turia', description: 'Un paseo.', distanceMeters: 2000, durationSeconds: 1500,
+      start: null, path: [], stops: [], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
+    })
     localStorage.clear()
     // Guardar el modo en la cuenta no sale a la red en los tests.
     vi.spyOn(authService, 'updateMode').mockImplementation(async (mode) => ({ ...(mode === 'educativo' ? TEST_TEACHER : TEST_USER), mode }))
@@ -224,6 +228,10 @@ describe('acceso: inicio, modo y login', () => {
 
 describe('registro', () => {
   beforeEach(() => {
+    vi.spyOn(educationService, 'fetchStudentRoute').mockResolvedValue({
+      hasRoute: true, className: '4º ESO B', routeName: 'Ruta del Turia', description: 'Un paseo.', distanceMeters: 2000, durationSeconds: 1500,
+      start: null, path: [], stops: [], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
+    })
     localStorage.clear()
     // Guardar el modo en la cuenta no sale a la red en los tests.
     vi.spyOn(authService, 'updateMode').mockImplementation(async (mode) => ({ ...(mode === 'educativo' ? TEST_TEACHER : TEST_USER), mode }))
@@ -357,6 +365,10 @@ describe('acceso de alumnos', () => {
       published: true, className: '4º ESO B', classCode: 'VLC2026', routeName: 'Ruta del Turia',
       questions: [{ id: 1, type: 'true_false', prompt: '¿Las hojas hacen la fotosíntesis?', options: ['Verdadero', 'Falso'] }], result: null,
     })
+    vi.spyOn(educationService, 'fetchStudentRoute').mockResolvedValue({
+      hasRoute: true, className: '4º ESO B', routeName: 'Ruta del Turia', description: 'Un paseo.', distanceMeters: 2000, durationSeconds: 1500,
+      start: null, path: [], stops: [], progress: { found: 0, total: 3 }, points: 0, proximityMeters: 40,
+    })
     localStorage.clear()
     // Guardar el modo en la cuenta no sale a la red en los tests.
     vi.spyOn(authService, 'updateMode').mockImplementation(async (mode) => ({ ...(mode === 'educativo' ? TEST_TEACHER : TEST_USER), mode }))
@@ -375,10 +387,12 @@ describe('acceso de alumnos', () => {
     fireEvent.change(screen.getByLabelText(/código de clase/i), { target: { value: 'vlc-2026' } })
     fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'lucia@alumnos.es' } })
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(await screen.findByRole('heading', { name: 'Inicio de sesión correcto' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '¡Hola, Lucía!' })).toBeInTheDocument()
     expect(studentLogin).toHaveBeenCalledWith('VLC2026', 'lucia@alumnos.es')
-    expect(screen.getByText(/hola, lucía\. estás en la clase «4º eso b» \(vlc2026\)/i)).toBeInTheDocument()
+    expect(screen.getByText('Bienvenido a 4º ESO B')).toBeInTheDocument()
+    expect(await screen.findByText('Ruta del Turia')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Empezar el test' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /empezar la ruta/i })).toBeInTheDocument()
   })
 
   it('si el correo no está en esa clase lo dice sin entrar', async () => {
@@ -403,7 +417,7 @@ describe('acceso de alumnos', () => {
   it('un alumno no entra en el resto de la app y puede cerrar sesión', async () => {
     const logout = vi.spyOn(authService, 'logout').mockResolvedValue()
     renderAt('/inicio', STUDENT)
-    expect(screen.getByRole('heading', { name: 'Inicio de sesión correcto' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '¡Hola, Lucía!' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /cerrar sesión/i }))
     await waitFor(() => expect(logout).toHaveBeenCalled())
     expect(await screen.findByRole('heading', { name: /bienvenido/i })).toBeInTheDocument()

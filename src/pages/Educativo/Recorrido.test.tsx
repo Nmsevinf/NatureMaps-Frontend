@@ -41,14 +41,17 @@ afterEach(() => vi.restoreAllMocks())
 describe('alumno: recorrido', () => {
   it('presenta la ruta de la clase', async () => {
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue(ROUTE)
+    vi.spyOn(education, 'fetchStudentTest').mockResolvedValue({ published: false, className: '4º Primaria B', classCode: 'VLC4B', routeName: 'Ruta del Turia', questions: [], result: null })
     at('/alumno/ruta')
     expect(await screen.findByText('Ruta del Turia')).toBeInTheDocument()
-    expect(screen.getByText(/1 plantas por descubrir/i)).toBeInTheDocument()
+    expect(screen.getByText('¡Hola, Lucía!')).toBeInTheDocument()
+    expect(screen.getByText('0 de 1 plantas')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /empezar la ruta/i })).toBeInTheDocument()
   })
 
   it('avisa si la clase no tiene ruta', async () => {
     vi.spyOn(education, 'fetchStudentRoute').mockResolvedValue({ ...ROUTE, hasRoute: false })
+    vi.spyOn(education, 'fetchStudentTest').mockResolvedValue({ published: false, className: '4º Primaria B', classCode: 'VLC4B', routeName: null, questions: [], result: null })
     at('/alumno/ruta')
     expect(await screen.findByText(/todavía no ha elegido una ruta/i)).toBeInTheDocument()
   })

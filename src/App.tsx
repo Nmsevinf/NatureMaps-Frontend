@@ -62,7 +62,6 @@ import {
   RequireAccount,
   ScopeSelectPage,
   StudentAccessPage,
-  StudentWelcomePage,
   WelcomePage,
 } from './pages/Auth';
 import { NotFound } from './pages/NotFound';
@@ -475,7 +474,7 @@ export default function App() {
                 <Route path="/registro/academico" element={<RegisterPage scope="academico" />} />
                 <Route path="/alumno" element={<StudentAccessPage />} />
               </Route>
-              <Route path="/alumno/listo" element={<StudentWelcomePage />} />
+              <Route path="/alumno/listo" element={<Navigate to="/alumno/ruta" replace />} />
               <Route path="/alumno/test" element={<StudentTest />} />
               <Route path="/alumno/resultado" element={<StudentResult />} />
               <Route path="/alumno/ruta" element={<StudentRoute />} />

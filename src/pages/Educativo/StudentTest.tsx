@@ -22,7 +22,7 @@ export function StudentTest() {
   if (test.loading) return <EduScreen title="Test final" chip="TEST FINAL"><Loading /></EduScreen>
   if (test.error || !test.data) {
     return (
-      <EduScreen title="Test final" chip="TEST FINAL" close="/alumno/listo">
+      <EduScreen title="Test final" chip="TEST FINAL" close="/alumno/ruta">
         <Notice tone="error">{test.error ?? 'No se pudo cargar el test.'}</Notice>
         <EduButton variant="outline" onClick={test.reload}>Reintentar</EduButton>
       </EduScreen>
@@ -30,7 +30,7 @@ export function StudentTest() {
   }
   const { questions, result, published } = test.data
   if (result) return <Navigate to="/alumno/resultado" replace />
-  if (!published || questions.length === 0) return <Navigate to="/alumno/listo" replace />
+  if (!published || questions.length === 0) return <Navigate to="/alumno/ruta" replace />
 
   const question = questions[index]
   if (!question) return null
@@ -68,7 +68,7 @@ export function StudentTest() {
   }
 
   return (
-    <EduScreen title={`Pregunta ${index + 1} de ${questions.length}`} subtitle={test.data.className} chip="TEST FINAL" close="/alumno/listo">
+    <EduScreen title={`Pregunta ${index + 1} de ${questions.length}`} subtitle={test.data.className} chip="TEST FINAL" close="/alumno/ruta">
       <div
         role="progressbar"
         aria-label="Progreso del test"

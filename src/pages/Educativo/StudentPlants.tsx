@@ -11,10 +11,10 @@ export function StudentPlants() {
   const navigate = useNavigate()
   const list = useLoad(fetchStudentPlants, 'alumno-plantas')
   const chip = 'VISTA ALUMNO'
-  if (list.loading) return <EduScreen title="Mis plantas" chip={chip} back="/alumno/listo"><Loading /></EduScreen>
+  if (list.loading) return <EduScreen title="Mis plantas" chip={chip} back="/alumno/ruta"><Loading /></EduScreen>
   if (list.error || !list.data) {
     return (
-      <EduScreen title="Mis plantas" chip={chip} back="/alumno/listo">
+      <EduScreen title="Mis plantas" chip={chip} back="/alumno/ruta">
         <Notice tone="error">{list.error ?? 'No se pudo cargar tu lista.'}</Notice>
         <EduButton variant="outline" onClick={list.reload}>Reintentar</EduButton>
       </EduScreen>
@@ -22,7 +22,7 @@ export function StudentPlants() {
   }
   const { plants, points } = list.data
   return (
-    <EduScreen title="Mis plantas" subtitle={`${plants.length} identificadas · ${points} puntos`} chip={chip} back="/alumno/listo"
+    <EduScreen title="Mis plantas" subtitle={`${plants.length} identificadas · ${points} puntos`} chip={chip} back="/alumno/ruta"
       footer={<EduButton block onClick={() => navigate('/alumno/camara')}><Camera size={20} aria-hidden="true" />Identificar una planta</EduButton>}>
       {plants.length === 0 && <Notice>Todavía no has identificado ninguna planta. ¡Haz tu primera foto!</Notice>}
       <ul className="flex flex-col gap-2.5">

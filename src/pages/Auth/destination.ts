@@ -21,7 +21,7 @@ export function signInDestination(
   scope: AuthScope,
   currentMode: Mode | null,
 ): { path: string; mode: Mode | null } {
-  if (user.role === 'alumno') return { path: '/alumno/listo', mode: 'educativo' }
+  if (user.role === 'alumno') return { path: '/alumno/ruta', mode: 'educativo' }
   if (scope === 'academico' && user.role === 'profesor') return { path: TEACHER_HOME, mode: 'educativo' }
   if (user.mode && PERSONAL_MODES.includes(user.mode)) return { path: '/inicio', mode: user.mode }
   if (currentMode && PERSONAL_MODES.includes(currentMode)) return { path: '/inicio', mode: currentMode }
@@ -31,7 +31,7 @@ export function signInDestination(
 /** Pantalla de inicio de cada usuario según su sesión y su modo (la usa la raíz «/»). */
 export function homePath(user: SessionUser | null, mode: Mode | null): string {
   if (!user) return '/bienvenida'
-  if (user.role === 'alumno') return '/alumno/listo'
+  if (user.role === 'alumno') return '/alumno/ruta'
   if (mode === 'educativo') return user.role === 'profesor' ? TEACHER_HOME : '/modo'
   return mode ? '/inicio' : '/modo'
 }

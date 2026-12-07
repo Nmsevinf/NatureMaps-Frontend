@@ -32,7 +32,7 @@ export function StudentAccessPage() {
       const user = await studentLogin(code, email.trim())
       signIn(user)
       setMode('educativo')
-      navigate('/alumno/listo', { replace: true })
+      navigate('/alumno/ruta', { replace: true })
     } catch (failure) {
       setError(authErrorMessage(failure, t, 'auth.error.student'))
     } finally {
