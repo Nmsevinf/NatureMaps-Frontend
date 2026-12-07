@@ -42,7 +42,7 @@ export function ClassLayout() {
       {classes.data && !cls && <Notice tone="error">No se encontró esa clase.</Notice>}
       {cls && (
         <>
-          <div className="-mt-6">
+          <div className="relative -mt-6">
             <Segmented label="Secciones de la clase" value={tab} options={TABS} onChange={(next) => navigate(`/profesor/clases/${code}/${next}`, { replace: true })} />
           </div>
           <Outlet context={{ cls, setClass } satisfies ClassContext} />

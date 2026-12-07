@@ -47,7 +47,7 @@ function PanelContent({ dashboard, classes, onCreate }: { dashboard: Dashboard; 
   const maxAverage = 10
   return (
     <>
-      <section aria-label="Resumen" className="-mt-8 grid grid-cols-3 gap-2.5">
+      <section aria-label="Resumen" className="relative -mt-8 grid grid-cols-3 gap-2.5">
         <Kpi value={String(dashboard.classes)} label={dashboard.classes === 1 ? 'clase' : 'clases'} />
         <Kpi value={String(dashboard.students)} label="alumnos" />
         <Kpi value={formatNumber(dashboard.average)} label="nota media" />
