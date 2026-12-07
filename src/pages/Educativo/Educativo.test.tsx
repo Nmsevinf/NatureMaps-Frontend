@@ -140,7 +140,7 @@ describe('profesor: clase', () => {
     const add = vi.spyOn(education, 'addStudent').mockResolvedValue({ id: 3, firstName: 'Eva', lastName: 'Gil', email: 'eva@x.es', finished: false, grade: null, correct: null, total: null })
     teacherAt('/profesor/clases/VLC4B/alumnos')
     expect(await screen.findByText(/test hecho · 8/i)).toBeInTheDocument()
-    expect(screen.getByText('Pendiente')).toBeInTheDocument()
+    expect(screen.getByText('Test pendiente')).toBeInTheDocument()
     expect(screen.getByLabelText('Código de la clase')).toHaveTextContent('VLC4B')
 
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Eva' } })
