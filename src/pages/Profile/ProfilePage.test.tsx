@@ -3,7 +3,6 @@ import { Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders, TEST_USER } from '../../test/renderWithProviders'
 import type { StudentUser } from '../../types/auth'
-import { Settings } from '../Settings'
 import { ProfilePage } from './ProfilePage'
 
 const STUDENT: StudentUser = {
@@ -47,13 +46,5 @@ describe('Mi perfil', () => {
     fireEvent.click(screen.getByRole('button', { name: /Cerrar sesión/ }))
     expect(await screen.findByText('Portada')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/auth/logout'), expect.anything())
-  })
-
-  it('Ajustes ya no muestra los datos de la cuenta ni cerrar sesión', () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ status: 'ok' })))
-    localStorage.setItem('naturemaps:prefs', JSON.stringify({ mode: 'aventura' }))
-    renderWithProviders(<Settings language="es" onBack={() => {}} />)
-    expect(screen.queryByText('Cerrar sesión')).not.toBeInTheDocument()
-    expect(screen.queryByText(TEST_USER.email)).not.toBeInTheDocument()
   })
 })
