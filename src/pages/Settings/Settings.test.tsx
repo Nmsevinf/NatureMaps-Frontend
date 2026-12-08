@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { checkHealth } from '../../services/api'
 import { renderWithProviders } from '../../test/renderWithProviders'
@@ -20,6 +20,22 @@ describe('Settings', () => {
     expect(screen.getByRole('link', { name: 'Descargas' })).toHaveAttribute('href', '/ajustes/descargas')
     expect(screen.getByRole('link', { name: /cambiar de modo/i })).toHaveAttribute('href', '/modo')
     expect(screen.getByRole('link', { name: /catálogo de componentes/i })).toHaveAttribute('href', '/componentes')
+    await screen.findByText('Conectado')
+  })
+
+  it('permite cerrar la sesión desde Ajustes', async () => {
+    vi.mocked(checkHealth).mockResolvedValue(true)
+    renderWithProviders(<Settings language="es" onBack={onBack} />)
+    expect(screen.getByText('paseante@test.es')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Cerrar sesión'))
+    await waitFor(() => expect(screen.queryByText('Cerrar sesión')).not.toBeInTheDocument())
+    await screen.findByText('Conectado')
+  })
+
+  it('no ofrece cerrar sesión si no hay sesión', async () => {
+    vi.mocked(checkHealth).mockResolvedValue(true)
+    renderWithProviders(<Settings language="es" onBack={onBack} />, { user: null })
+    expect(screen.queryByText('Cerrar sesión')).not.toBeInTheDocument()
     await screen.findByText('Conectado')
   })
 

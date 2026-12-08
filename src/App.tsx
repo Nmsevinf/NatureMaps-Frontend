@@ -27,12 +27,32 @@ import {
   ClassTest,
   CreateClass,
   OwnQuestion,
+  StudentCamera,
+  StudentWalk,
+  StudentPlants,
   StudentResult,
+  StudentRoute,
+  StudentRouteMap,
+  StudentRouteResult,
+  StudentStop,
   StudentTest,
   TeacherDashboard,
   TeacherLayout,
 } from './pages/Educativo';
 import { Home } from './pages/Home';
+import {
+  AdventureAchievements,
+  AdventureCatalog,
+  AdventureRoutes,
+  SeedHunt,
+  AdventureData,
+  AdventureHome,
+  AdventureIntro,
+  AdventureMissions,
+  CaptureResultPage,
+} from './pages/Adventure';
+import type { CaptureResultState } from './pages/Adventure';
+import { captureSpecies } from './services/adventure';
 import { FloweringPlants } from './pages/FloweringPlants';
 import { ModeSelect } from './pages/ModeSelect';
 import {
@@ -43,7 +63,6 @@ import {
   RequireAccount,
   ScopeSelectPage,
   StudentAccessPage,
-  StudentWelcomePage,
   WelcomePage,
 } from './pages/Auth';
 import { NotFound } from './pages/NotFound';
@@ -53,8 +72,10 @@ import { routeStopToPlantPin } from './pages/Map/routeOverlay';
 import type { RouteStop } from './services/routes';
 import { Search } from './pages/Search';
 import { DownloadsSettings, LanguageSettings, PermissionsSettings, Settings } from './pages/Settings';
+import { ProfilePage } from './pages/Profile';
 import { identifyPlant } from './services/identify';
 import {
+  commonNameFor,
   findSpeciesIndexByScientificName,
   fichaDesdeDetalleConFuentes,
   fichaDesdeItemLista,
@@ -66,6 +87,7 @@ import type { Language } from './types/language';
 import type { PlantIdentification, PlantMatch } from './types/identify';
 import type { PlantPin } from './types/plant';
 import { deleteSpeciesPhoto, getSpeciesPhotos, saveSpeciesPhoto } from './services/speciesPhoto';
+import { stopBackgroundMusic } from './pages/Adventure/music';
 
 type IdentificationStatus = 'idle' | 'identifying' | 'completed' | 'error';
 
@@ -161,6 +183,13 @@ export default function App() {
   const [fichaDetailAttempt, setFichaDetailAttempt] = useState(0);
   const [ficha, setFicha] = useState<FichaAbierta | null>(null);
 
+  // La música de fondo del modo aventura solo suena dentro del modo (y en la cámara de caza);
+  // la intro tiene su propio tema, así que allí también se para.
+  useEffect(() => {
+    const path = location.pathname;
+    if (!path.startsWith('/aventura/') && path !== '/escanear') stopBackgroundMusic();
+  }, [location.pathname]);
+
   // Catálogo que alimenta la ficha y su navegación. Se recarga al cambiar idioma.
   useEffect(() => {
     let cancelled = false;
@@ -235,9 +264,32 @@ export default function App() {
       const result = await identifyPlant(image, `captura.${image.type === 'image/png' ? 'png' : 'jpg'}`);
       setIdentificationResults(result);
       setIdentificationStatus('completed');
+      if (mode === 'aventura') await registerCapture(result, dataUrl);
     } catch (error) {
       setIdentificationError(error instanceof Error ? error.message : t('camera.error'));
       setIdentificationStatus('error');
+    }
+  };
+
+  /**
+   * Modo aventura (NM-29): la mejor coincidencia de Pl@ntNet se apunta como caza y se
+   * enseña el resultado (registrada, ya registrada, fuera del catálogo o sin energía).
+   * Si no hay coincidencia clara o falla la red, se queda el resultado normal de la cámara.
+   */
+  const registerCapture = async (result: PlantIdentification, photo: string) => {
+    // Solo si Pl@ntNet da una especie con confianza suficiente (bestMatch).
+    const best = result.bestMatch ? result.results[0] : undefined;
+    if (!best) return;
+    try {
+      const capture = await captureSpecies({ scientificName: best.scientificName });
+      const items = fichaList.status === 'ready' ? fichaList.items : [];
+      const index = findSpeciesIndexByScientificName(items, best.scientificName);
+      const common = index === null ? null : commonNameFor(items[index].names, lang);
+      const name = common ?? best.commonNames?.[0] ?? best.scientificName;
+      const state: CaptureResultState = { result: capture, name, photo };
+      navigate('/aventura/captura', { state });
+    } catch {
+      /* sin perfil o sin conexión: la cámara sigue mostrando la identificación */
     }
   };
 
@@ -423,9 +475,16 @@ export default function App() {
                 <Route path="/registro/academico" element={<RegisterPage scope="academico" />} />
                 <Route path="/alumno" element={<StudentAccessPage />} />
               </Route>
-              <Route path="/alumno/listo" element={<StudentWelcomePage />} />
+              <Route path="/alumno/listo" element={<Navigate to="/alumno/ruta" replace />} />
               <Route path="/alumno/test" element={<StudentTest />} />
               <Route path="/alumno/resultado" element={<StudentResult />} />
+              <Route path="/alumno/ruta" element={<StudentRoute />} />
+              <Route path="/alumno/ruta/mapa" element={<StudentRouteMap />} />
+              <Route path="/alumno/ruta/parada/:position" element={<StudentStop />} />
+              <Route path="/alumno/ruta/resultado" element={<StudentRouteResult />} />
+              <Route path="/alumno/camara" element={<StudentCamera onOpenSpecies={handleSavePhotoToFicha} />} />
+              <Route path="/alumno/ruta/caminar" element={<StudentWalk />} />
+              <Route path="/alumno/plantas" element={<StudentPlants />} />
             </Route>
 
             <Route element={<RequireAccount />}>
@@ -446,11 +505,12 @@ export default function App() {
             <Route element={<TabLayout />}>
               <Route path="/inicio" element={<Home />} />
               <Route path="/ajustes" element={<Settings language={lang} onBack={() => navigate(mode === 'educativo' ? '/profesor' : '/inicio')} />} />
+              <Route path="/perfil" element={<ProfilePage />} />
               <Route
                 path="/escanear"
                 element={
                   <CameraScreen
-                    onClose={() => navigate('/inicio')}
+                    onClose={() => (location.key !== 'default' ? navigate(-1) : navigate('/inicio'))}
                     onPhotoCaptured={handlePhotoCaptured}
                     onIdentifyPhoto={handleIdentifyPhoto}
                     onOpenSpecies={handleOpenSpecies}
@@ -489,10 +549,20 @@ export default function App() {
                   .catch(() => undefined);
               }} />} />
               <Route path="/buscar" element={<Navigate to="/catalogo" replace />} />
+              {/* Modo aventura, con la caza de especies (NM-29). */}
+              <Route path="/aventura/juego" element={<AdventureHome />} />
+              <Route path="/aventura/misiones" element={<AdventureMissions />} />
+              <Route path="/aventura/logros" element={<AdventureAchievements />} />
+              <Route path="/aventura/coleccion" element={<AdventureCatalog />} />
+              <Route path="/aventura/rutas" element={<AdventureRoutes />} />
+              <Route path="/aventura/captura" element={<CaptureResultPage />} />
+              <Route path="/aventura/caza" element={<SeedHunt />} />
             </Route>
 
             <Route element={<FullLayout />}>
               <Route path="/modo" element={<ModeSelect />} />
+              <Route path="/aventura" element={<AdventureIntro />} />
+              <Route path="/aventura/datos" element={<AdventureData />} />
               <Route
                 path="/ajustes/idioma"
                 element={

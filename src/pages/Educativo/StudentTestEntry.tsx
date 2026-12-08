@@ -8,6 +8,12 @@ import { useLoad } from './useLoad'
 export function StudentTestEntry() {
   const navigate = useNavigate()
   const test = useLoad(fetchStudentTest, 'alumno-test')
+  const journey = (
+    <div className="flex gap-3">
+      <AuthButton onClick={() => navigate('/alumno/ruta')}>Mi ruta</AuthButton>
+      <AuthButton variant="glass" onClick={() => navigate('/alumno/plantas')}>Mis plantas</AuthButton>
+    </div>
+  )
   const box = 'rounded-panel border border-white/25 bg-white/10 px-5 py-4 text-[17px] font-bold shadow-[inset_0_4px_4px_rgb(255_255_255/0.1)]'
 
   if (test.loading) return <p role="status" className={box}>Cargando tu test…</p>
@@ -16,6 +22,7 @@ export function StudentTestEntry() {
       <div className="flex flex-col gap-3">
         <p role="alert" className={box}>{test.error ?? 'No se pudo cargar tu test.'}</p>
         <AuthButton variant="glass" onClick={test.reload}>Reintentar</AuthButton>
+        {journey}
       </div>
     )
   }
@@ -25,16 +32,25 @@ export function StudentTestEntry() {
       <div className="flex flex-col gap-3">
         <p className={box}>Ya has hecho el test final. Tu nota: {formatNumber(data.result.grade)}</p>
         <AuthButton onClick={() => navigate('/alumno/resultado')}>Ver mi resultado</AuthButton>
+        {journey}
       </div>
     )
   }
-  if (!data.published) return <p className={box}>Tu profesor todavía no ha publicado el test final. Vuelve más tarde.</p>
+  if (!data.published) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className={box}>Tu profesor todavía no ha publicado el test final. Vuelve más tarde.</p>
+        {journey}
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col gap-3">
       <p className={box}>
         Test final de la ruta{data.routeName ? ` «${data.routeName}»` : ''}: {data.questions.length} {data.questions.length === 1 ? 'pregunta' : 'preguntas'}.
       </p>
       <AuthButton onClick={() => navigate('/alumno/test')}>Empezar el test</AuthButton>
+      {journey}
     </div>
   )
 }

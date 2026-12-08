@@ -22,7 +22,7 @@ export function StudentTest() {
   if (test.loading) return <EduScreen title="Test final" chip="TEST FINAL"><Loading /></EduScreen>
   if (test.error || !test.data) {
     return (
-      <EduScreen title="Test final" chip="TEST FINAL" close="/alumno/listo">
+      <EduScreen title="Test final" chip="TEST FINAL" close="/alumno/ruta">
         <Notice tone="error">{test.error ?? 'No se pudo cargar el test.'}</Notice>
         <EduButton variant="outline" onClick={test.reload}>Reintentar</EduButton>
       </EduScreen>
@@ -30,7 +30,7 @@ export function StudentTest() {
   }
   const { questions, result, published } = test.data
   if (result) return <Navigate to="/alumno/resultado" replace />
-  if (!published || questions.length === 0) return <Navigate to="/alumno/listo" replace />
+  if (!published || questions.length === 0) return <Navigate to="/alumno/ruta" replace />
 
   const question = questions[index]
   if (!question) return null
@@ -68,23 +68,24 @@ export function StudentTest() {
   }
 
   return (
-    <EduScreen title={`Pregunta ${index + 1} de ${questions.length}`} subtitle={test.data.className} chip="TEST FINAL" close="/alumno/listo">
+    <EduScreen title={test.data.routeName ? `Test sobre ${test.data.routeName}` : 'Test final'} subtitle="Con este test verás cuánto has aprendido sobre las plantas de tu ruta." chip={test.data.className} halo close="/alumno/ruta">
+      <p className="relative -mt-2 text-center text-body font-bold">Pregunta {index + 1} de {questions.length}</p>
       <div
         role="progressbar"
         aria-label="Progreso del test"
         aria-valuemin={0}
         aria-valuemax={questions.length}
         aria-valuenow={answered}
-        className="-mt-6 h-2.5 rounded-full bg-edu-track"
+        className="h-2 rounded-full bg-edu-mint"
       >
-        <div className="h-2.5 rounded-full bg-edu-leaf transition-all" style={{ width: `${(answered / questions.length) * 100}%` }} />
+        <div className="h-2 rounded-full bg-edu-green transition-all" style={{ width: `${(answered / questions.length) * 100}%` }} />
       </div>
 
-      <EduCard className="px-4 py-[18px]">
+      <EduCard className="overflow-hidden rounded-[32px] bg-[linear-gradient(180deg,#cbefd9_0%,#ffffff_40%)] px-5 pt-14 pb-5">
         <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold tracking-[0.05em]', question.type === 'true_false' ? 'bg-edu-rose text-edu-rose-ink' : 'bg-edu-mint text-edu-deep')}>
           {QUESTION_TYPE_LABEL[question.type]}
         </span>
-        <h2 className="mt-2.5 font-display text-[24px] leading-tight font-light">{question.prompt}</h2>
+        <h2 className="mt-2.5 text-[20px] leading-snug font-bold">{question.prompt}</h2>
       </EduCard>
 
       <ul className={cn('gap-2.5', question.type === 'true_false' ? 'grid grid-cols-2' : 'flex flex-col')}>
@@ -99,9 +100,9 @@ export function StudentTest() {
                 aria-pressed={chosen === option}
                 onClick={() => choose(option)}
                 className={cn(
-                  'flex min-h-14 w-full items-center justify-between gap-2 rounded-[18px] border-[1.5px] px-4 py-3 text-left text-body font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-edu-green',
+                  'flex min-h-14 w-full items-center justify-between gap-2 rounded-full border-[1.5px] px-5 py-3 text-left text-body font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-edu-green',
                   question.type === 'true_false' && 'justify-center text-center',
-                  !check && 'border-edu-line bg-surface text-edu-ink shadow-edu active:scale-[0.98]',
+                  !check && 'border-edu-green bg-surface text-edu-green active:scale-[0.98]',
                   isRight && 'border-edu-green bg-edu-mint text-edu-deep',
                   isWrongPick && 'border-edu-rose-ink bg-edu-rose text-edu-rose-ink',
                   check && !isRight && !isWrongPick && 'border-edu-line bg-surface text-edu-muted opacity-70',

@@ -48,19 +48,19 @@ export function StudentResult() {
   if (test.loading) return <EduScreen title="Tu resultado" chip="TEST FINAL"><Loading /></EduScreen>
   if (test.error || !test.data) {
     return (
-      <EduScreen title="Tu resultado" chip="TEST FINAL" close="/alumno/listo">
+      <EduScreen title="Tu resultado" chip="TEST FINAL" close="/alumno/ruta">
         <Notice tone="error">{test.error ?? 'No se pudo cargar tu resultado.'}</Notice>
         <EduButton variant="outline" onClick={test.reload}>Reintentar</EduButton>
       </EduScreen>
     )
   }
   const result = test.data.result
-  if (!result) return <Navigate to="/alumno/listo" replace />
+  if (!result) return <Navigate to="/alumno/ruta" replace />
   const wrong = result.review.filter((item) => !item.correct)
   const time = duration(result.durationSeconds)
 
   return (
-    <EduScreen title="Tu resultado" subtitle={test.data.className} chip="TEST FINAL" back="/alumno/listo">
+    <EduScreen title="Tu resultado" subtitle={test.data.className} chip="TEST FINAL" back="/alumno/ruta">
       <EduCard className="flex flex-col items-center gap-3 px-4 py-6 text-center">
         <Ring correct={result.correct} total={result.total} />
         <p className="font-display text-[34px] leading-none">Nota {formatNumber(result.grade)}</p>
@@ -85,7 +85,7 @@ export function StudentResult() {
           </ul>
         </>
       )}
-      <EduButton block className="mt-auto" onClick={() => navigate('/alumno/listo')}>Volver</EduButton>
+      <EduButton block className="mt-auto" onClick={() => navigate('/alumno/ruta')}>Volver</EduButton>
     </EduScreen>
   )
 }

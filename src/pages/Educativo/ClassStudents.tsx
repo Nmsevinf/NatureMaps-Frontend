@@ -50,6 +50,7 @@ export function ClassStudents() {
     setMessage(null)
     try {
       await addStudent(cls.code, { firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim() })
+      setBulk(null)
       setFirstName('')
       setLastName('')
       setEmail('')
@@ -67,7 +68,8 @@ export function ClassStudents() {
     setBulk(null)
     try {
       const result = await addStudentsFromList(cls.code, list)
-      setBulk(result)
+      // Sin fallos no hace falta aviso: el contador de «Alumnos» ya refleja el total. Solo se avisa de lo que no entró.
+      setBulk(result.skipped.length > 0 ? result : null)
       if (result.skipped.length === 0) setList('')
       students.reload()
     } catch (error) {
@@ -133,8 +135,8 @@ export function ClassStudents() {
         </div>
       )}
       {bulk && (
-        <Notice tone={bulk.skipped.length ? 'warn' : 'info'}>
-          Añadidos: {bulk.added.length}.{bulk.skipped.length > 0 && ` No se pudieron añadir ${bulk.skipped.length}: ${bulk.skipped.map((item) => `«${item.line}» (${item.reason})`).join('; ')}.`}
+        <Notice tone="warn">
+          De la lista se añadieron {bulk.added.length} y no se pudieron añadir {bulk.skipped.length}: {bulk.skipped.map((item) => `«${item.line}» (${item.reason})`).join('; ')}.
         </Notice>
       )}
 
@@ -153,7 +155,7 @@ export function ClassStudents() {
               {student.finished ? (
                 <span className="rounded-full bg-edu-mint px-2.5 py-0.5 text-caption font-semibold text-edu-deep">Test hecho · {formatNumber(student.grade)}</span>
               ) : (
-                <span className="rounded-full bg-edu-amber px-2.5 py-0.5 text-caption font-semibold text-edu-amber-ink">Pendiente</span>
+                <span className="rounded-full bg-edu-amber px-2.5 py-0.5 text-caption font-semibold text-edu-amber-ink">Test pendiente</span>
               )}
               <button
                 type="button"

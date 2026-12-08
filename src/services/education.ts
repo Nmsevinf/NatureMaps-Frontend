@@ -2,6 +2,7 @@ import type {
   AnswerCheck, BulkResult, ClassResults, ClassStudent, ClassSummary, Dashboard, NewQuestion,
   Level, StudentResult, StudentTest, TestConfig, TestQuestion,
 } from '../types/education'
+import type { PlantAdded, PlantList, StopValidation, StopValidationRequest, StudentRoute, DiscoveryMethod } from '../types/educationRoute'
 import { API_URL } from './api'
 
 // Modo educativo contra el backend: panel del profesor (/classes) y test del alumno (/educativo).
@@ -17,7 +18,7 @@ export class EducationError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let res: Response
   try {
     res = await fetch(`${API_URL}${path}`, {
@@ -86,3 +87,18 @@ export const checkAnswer = (questionId: number, choice: number) =>
 
 export const submitTest = (answers: { questionId: number; choice: number }[], durationSeconds: number) =>
   request<StudentResult>('/educativo/test/submit', json('POST', { answers, durationSeconds }))
+
+// --- Recorrido del alumno ---------------------------------------------------------------
+
+export const fetchStudentRoute = () => request<StudentRoute>('/educativo/ruta')
+
+/** Reinicia la ruta del alumno: borra las plantas descubiertas en sus paradas (las identificadas por libre se quedan). */
+export const resetStudentRoute = () => request<StudentRoute>('/educativo/ruta', { method: 'DELETE' })
+
+export const validateStop = (position: number, body: StopValidationRequest) =>
+  request<StopValidation>(`/educativo/ruta/paradas/${position}/validar`, json('POST', body))
+
+export const fetchStudentPlants = () => request<PlantList>('/educativo/plantas')
+
+export const addStudentPlant = (body: { scientificName: string; commonName?: string; method?: DiscoveryMethod }) =>
+  request<PlantAdded>('/educativo/plantas', json('POST', body))
